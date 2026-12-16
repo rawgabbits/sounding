@@ -1,0 +1,212 @@
+<title>Sounding Support</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Signal tokens. Generated from tokens.json. Dark is the default theme; set data-theme="light" on <html> for light. */
+:root, [data-theme="dark"] {
+  --ground: #0c0e13;
+  --surface: #15181f;
+  --surface-2: #1f232c;
+  --line: #2b303b;
+  --ink: #f2f4f7;
+  --ink-muted: #9aa2b1;
+  --on-ink: #0c0e13;
+  --signal: #2e50ff;
+  --on-signal: #ffffff;
+  --signal-ink: #8297ff;
+  --good: #3dd68c;
+  --warn: #ffb547;
+  --bad: #ff6b6b;
+  --on-bad: #0c0e13;
+  --focus: var(--signal-ink);
+  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --ground: #ffffff;
+  --surface: #f3f4f6;
+  --surface-2: #e7e9ee;
+  --line: #dcdfe5;
+  --ink: #0e1116;
+  --ink-muted: #5d6472;
+  --on-ink: #ffffff;
+  --signal: #1d44f5;
+  --on-signal: #ffffff;
+  --signal-ink: #1d44f5;
+  --good: #167a45;
+  --warn: #9a5200;
+  --bad: #c62828;
+  --on-bad: #ffffff;
+  --focus: var(--signal-ink);
+  --shadow-overlay: 0 16px 40px -12px rgba(14, 17, 22, 0.28);
+  color-scheme: light;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-none: 0;
+  --radius-round: 9999px;
+  --rule-heavy: 4px;
+  --rule: 2px;
+  --hairline: 1px;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --tap: 44px;
+  --icon: 20px;
+  --measure: 65ch;
+  --font-display: Archivo, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 56px; line-height: 0.92; font-weight: 850; letter-spacing: -0.01em; }
+.display { font-family: var(--font-display); font-size: 36px; line-height: 0.95; font-weight: 800; }
+.number { font-family: var(--font-display); font-size: 44px; line-height: 1; font-weight: 800; }
+.heading { font-family: var(--font-display); font-size: 22px; line-height: 1.1; font-weight: 750; }
+.title { font-family: var(--font-body); font-size: 16px; line-height: 1.4; font-weight: 600; }
+.body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; font-weight: 400; }
+.small { font-family: var(--font-body); font-size: 13px; line-height: 1.4; font-weight: 400; }
+.label { font-family: var(--font-body); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; }
+.mono { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 400; }
+/* Signal components. Plain CSS, no framework. Classes start with sg-. Load after tokens.css. */
+
+/* Base */
+body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.display-xl, .display { font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
+.number, .heading { font-stretch: 80%; }
+.number { font-variant-numeric: tabular-nums; }
+.label { text-transform: uppercase; }
+:where(a) { color: var(--signal-ink); text-underline-offset: 3px; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: var(--rule) solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Button: ink is the default, signal is the one thing that needs him, quiet is everything else. */
+.sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 18px; border: 0; border-radius: var(--radius-none); background: var(--ink); color: var(--on-ink); font: 700 14px/1 var(--font-body); cursor: pointer; text-decoration: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.sg-btn:hover { opacity: .86; }
+.sg-btn:active { transform: translateY(1px); }
+.sg-btn:disabled { opacity: .4; cursor: not-allowed; }
+.sg-btn--signal { background: var(--signal); color: var(--on-signal); }
+.sg-btn--quiet { background: var(--surface-2); color: var(--ink); }
+.sg-btn--danger { background: var(--bad); color: var(--on-bad); }
+.sg-btn--small { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.sg-btn svg { width: 18px; height: 18px; }
+
+/* Pill: a state, in words. */
+.sg-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: var(--radius-none); background: var(--surface-2); color: var(--ink-muted); font: 700 11px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.sg-pill--signal { background: var(--signal); color: var(--on-signal); }
+.sg-pill--good, .sg-pill--warn, .sg-pill--bad { background: transparent; border: var(--hairline) solid currentColor; padding: 2px 6px; }
+.sg-pill--good { color: var(--good); } .sg-pill--warn { color: var(--warn); } .sg-pill--bad { color: var(--bad); }
+.sg-dot { width: 8px; height: 8px; border-radius: var(--radius-round); background: currentColor; flex: none; }
+
+/* Stats: big numbers under a heavy rule. */
+.sg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); border-top: var(--rule-heavy) solid var(--ink); }
+.sg-stat { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-3) 0; min-width: 0; }
+.sg-stat + .sg-stat { padding-left: var(--space-4); border-left: var(--hairline) solid var(--line); }
+.sg-stat__n { font: 800 44px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.sg-stat__n--signal { color: var(--signal-ink); }
+.sg-stat__l { font-size: 13px; color: var(--ink-muted); }
+
+/* Panel: a block with a heavy top rule. No border box, no shadow, no radius. */
+.sg-panel { background: var(--surface); border-top: var(--rule-heavy) solid var(--ink); padding: var(--space-4); display: grid; gap: var(--space-3); min-width: 0; }
+.sg-panel--flat { background: transparent; padding-inline: 0; }
+.sg-panel__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.sg-panel__title { font: 750 22px/1.1 var(--font-display); font-stretch: 80%; margin: 0; }
+.sg-eyebrow { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* List and task rows */
+.sg-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.sg-row { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: var(--hairline) solid var(--line); min-height: var(--tap); }
+.sg-row:first-child { border-top: 0; }
+.sg-row__body { display: grid; gap: 2px; min-width: 0; }
+.sg-row__title { font: 600 16px/1.4 var(--font-body); }
+.sg-row__meta { font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+.sg-row--done .sg-row__title { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Checkbox: square, signal when ticked. Use on a real input. */
+.sg-check { appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 20px; height: 20px; border: var(--rule) solid var(--ink); border-radius: var(--radius-none); background: transparent; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+.sg-check:checked { background: var(--signal); border-color: var(--signal); }
+.sg-check:checked::after { content: ""; width: 10px; height: 6px; border: solid var(--on-signal); border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
+
+/* Field: label above, underline input. */
+.sg-field { display: grid; gap: 6px; }
+.sg-field__label { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.sg-input { min-height: var(--tap); padding: 10px 12px; border: 0; border-bottom: var(--rule) solid var(--ink-muted); border-radius: var(--radius-none); background: var(--surface); color: var(--ink); font: 400 15px/1.4 var(--font-body); width: 100%; box-sizing: border-box; }
+.sg-input::placeholder { color: var(--ink-muted); }
+.sg-input:focus { outline: none; border-bottom-color: var(--signal-ink); }
+.sg-field__hint { font-size: 13px; color: var(--ink-muted); }
+.sg-field--error .sg-input { border-bottom-color: var(--bad); }
+.sg-field--error .sg-field__hint { color: var(--bad); }
+
+/* Tabs: labels with a signal bar under the live one. */
+.sg-tabs { display: flex; gap: var(--space-5); border-bottom: var(--hairline) solid var(--line); overflow-x: auto; }
+.sg-tab { appearance: none; background: none; border: 0; padding: var(--space-3) 0; min-height: var(--tap); color: var(--ink-muted); font: 700 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 calc(-1 * var(--rule)) 0 transparent; transition: color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); white-space: nowrap; }
+.sg-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--signal); }
+
+/* Progress */
+.sg-progress { height: 8px; background: var(--surface-2); position: relative; overflow: hidden; }
+.sg-progress > span { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
+.sg-progress--good > span { background: var(--good); }
+
+/* Screen header */
+.sg-header { display: grid; gap: var(--space-2); }
+.sg-header__meta { display: flex; justify-content: space-between; gap: var(--space-3); font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.sg-header__title { margin: 0; font: 850 56px/.92 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+
+/* Toast: says what just happened, in the past tense. */
+.sg-toast { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--ink); color: var(--on-ink); font: 600 14px/1.3 var(--font-body); box-shadow: var(--shadow-overlay); }
+.sg-toast .sg-btn { min-height: 28px; padding: 0 10px; background: transparent; color: inherit; text-decoration: underline; }
+
+/* Empty state: say what goes here and how to add the first one. */
+.sg-empty { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-5) 0; border-top: var(--rule-heavy) solid var(--surface-2); }
+.sg-empty__title { margin: 0; font: 750 22px/1.1 var(--font-display); font-stretch: 80%; }
+.sg-empty p { margin: 0; color: var(--ink-muted); max-width: var(--measure); }
+
+/* Icons: Lucide outlines, squared off. */
+.sg-icon { width: var(--icon); height: var(--icon); stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
+
+/* Layout helpers */
+.sg-page { max-width: 960px; margin: 0 auto; padding-block: var(--space-6) var(--space-7); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: var(--space-6); }
+.sg-stack { display: grid; gap: var(--space-3); }
+.sg-cluster { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); }
+.sg-mono { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+[hidden] { display: none !important; }
+.page { max-width: 640px; grid-template-columns: minmax(0, 1fr); }
+.prose { display: grid; gap: var(--space-3); max-width: var(--measure); }
+.prose p, .prose ul { margin: 0; }
+.prose ul { padding-left: 20px; display: grid; gap: var(--space-2); }
+</style>
+<main class="sg-page page">
+  <header class="sg-header">
+    <div class="sg-header__meta"><span>iPhone game</span><span>Version 1.0</span></div>
+    <h1 class="sg-header__title">Sounding</h1>
+  </header>
+  <p class="prose">A daily sonar puzzle. Ping the sea chart, read the echoes and find three hidden whales in 11 pings.</p>
+
+  <section class="sg-panel sg-panel--flat" id="privacy">
+    <div class="sg-panel__head"><h2 class="sg-panel__title">Privacy policy</h2><span class="sg-mono">updated 30 Nov 2026</span></div>
+    <div class="prose">
+      <p>Sounding does not collect, store or share any personal data.</p>
+      <ul>
+        <li>No account, sign-in, analytics, advertising or tracking.</li>
+        <li>The app makes no network requests. It works fully offline.</li>
+        <li>Your game progress and log are saved only on your device, and are deleted when you delete the app.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sg-panel sg-panel--flat" id="support">
+    <div class="sg-panel__head"><h2 class="sg-panel__title">Support</h2></div>
+    <div class="prose">
+      <p><strong>How do the numbers work?</strong> Each number is the count of steps to the nearest whale, moving across and up or down, never diagonally. A 0 is a hit.</p>
+      <p><strong>When does the daily chart change?</strong> At midnight on your phone's clock. Everyone gets the same chart on the same day.</p>
+      <p><strong>Where is my log kept?</strong> Only on your phone. Deleting the app deletes it.</p>
+      <p><strong>Something not working?</strong> Leave a review on the Sounding App Store page with what happened and which iPhone you use, and the developer will reply there.</p>
+    </div>
+  </section>
+</main>

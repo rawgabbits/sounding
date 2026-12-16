@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta name="description" content="Find three whales on a 7 x 7 sea chart in 11 pings. A new chart every day. Free web demo of the iPhone game.">
+<meta property="og:title" content="Sounding: a daily sonar puzzle">
+<meta property="og:description" content="Find three whales in 11 pings. A new chart every day.">
+<meta property="og:image" content="icon.png">
+<meta name="apple-itunes-app" content="app-id=6841010481">
+<script>window.SOUNDING_DEMO = true;</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>Sounding: a daily sonar puzzle</title>
+<meta name="description" content="Find the pod. A daily sonar puzzle.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Signal tokens. Generated from tokens.json. Dark is the default theme; set data-theme="light" on <html> for light. */
+:root, [data-theme="dark"] {
+  --ground: #0c0e13;
+  --surface: #15181f;
+  --surface-2: #1f232c;
+  --line: #2b303b;
+  --ink: #f2f4f7;
+  --ink-muted: #9aa2b1;
+  --on-ink: #0c0e13;
+  --signal: #2e50ff;
+  --on-signal: #ffffff;
+  --signal-ink: #8297ff;
+  --good: #3dd68c;
+  --warn: #ffb547;
+  --bad: #ff6b6b;
+  --on-bad: #0c0e13;
+  --focus: var(--signal-ink);
+  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --ground: #ffffff;
+  --surface: #f3f4f6;
+  --surface-2: #e7e9ee;
+  --line: #dcdfe5;
+  --ink: #0e1116;
+  --ink-muted: #5d6472;
+  --on-ink: #ffffff;
+  --signal: #1d44f5;
+  --on-signal: #ffffff;
+  --signal-ink: #1d44f5;
+  --good: #167a45;
+  --warn: #9a5200;
+  --bad: #c62828;
+  --on-bad: #ffffff;
+  --focus: var(--signal-ink);
+  --shadow-overlay: 0 16px 40px -12px rgba(14, 17, 22, 0.28);
+  color-scheme: light;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-none: 0;
+  --radius-round: 9999px;
+  --rule-heavy: 4px;
+  --rule: 2px;
+  --hairline: 1px;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --tap: 44px;
+  --icon: 20px;
+  --measure: 65ch;
+  --font-display: Archivo, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 56px; line-height: 0.92; font-weight: 850; letter-spacing: -0.01em; }
+.display { font-family: var(--font-display); font-size: 36px; line-height: 0.95; font-weight: 800; }
+.number { font-family: var(--font-display); font-size: 44px; line-height: 1; font-weight: 800; }
+.heading { font-family: var(--font-display); font-size: 22px; line-height: 1.1; font-weight: 750; }
+.title { font-family: var(--font-body); font-size: 16px; line-height: 1.4; font-weight: 600; }
+.body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; font-weight: 400; }
+.small { font-family: var(--font-body); font-size: 13px; line-height: 1.4; font-weight: 400; }
+.label { font-family: var(--font-body); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; }
+.mono { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 400; }
+/* Signal components. Plain CSS, no framework. Classes start with sg-. Load after tokens.css. */
+
+/* Base */
+body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.display-xl, .display { font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
+.number, .heading { font-stretch: 80%; }
+.number { font-variant-numeric: tabular-nums; }
+.label { text-transform: uppercase; }
+:where(a) { color: var(--signal-ink); text-underline-offset: 3px; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: var(--rule) solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Button: ink is the default, signal is the one thing that needs him, quiet is everything else. */
+.sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 18px; border: 0; border-radius: var(--radius-none); background: var(--ink); color: var(--on-ink); font: 700 14px/1 var(--font-body); cursor: pointer; text-decoration: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.sg-btn:hover { opacity: .86; }
+.sg-btn:active { transform: translateY(1px); }
+.sg-btn:disabled { opacity: .4; cursor: not-allowed; }
+.sg-btn--signal { background: var(--signal); color: var(--on-signal); }
+.sg-btn--quiet { background: var(--surface-2); color: var(--ink); }
+.sg-btn--danger { background: var(--bad); color: var(--on-bad); }
+.sg-btn--small { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.sg-btn svg { width: 18px; height: 18px; }
+
+/* Pill: a state, in words. */
+.sg-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: var(--radius-none); background: var(--surface-2); color: var(--ink-muted); font: 700 11px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.sg-pill--signal { background: var(--signal); color: var(--on-signal); }
+.sg-pill--good, .sg-pill--warn, .sg-pill--bad { background: transparent; border: var(--hairline) solid currentColor; padding: 2px 6px; }
+.sg-pill--good { color: var(--good); } .sg-pill--warn { color: var(--warn); } .sg-pill--bad { color: var(--bad); }
+.sg-dot { width: 8px; height: 8px; border-radius: var(--radius-round); background: currentColor; flex: none; }
+
+/* Stats: big numbers under a heavy rule. */
+.sg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); border-top: var(--rule-heavy) solid var(--ink); }
+.sg-stat { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-3) 0; min-width: 0; }
+.sg-stat + .sg-stat { padding-left: var(--space-4); border-left: var(--hairline) solid var(--line); }
+.sg-stat__n { font: 800 44px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.sg-stat__n--signal { color: var(--signal-ink); }
+.sg-stat__l { font-size: 13px; color: var(--ink-muted); }
+
+/* Panel: a block with a heavy top rule. No border box, no shadow, no radius. */
+.sg-panel { background: var(--surface); border-top: var(--rule-heavy) solid var(--ink); padding: var(--space-4); display: grid; gap: var(--space-3); min-width: 0; }
+.sg-panel--flat { background: transparent; padding-inline: 0; }
+.sg-panel__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.sg-panel__title { font: 750 22px/1.1 var(--font-display); font-stretch: 80%; margin: 0; }
+.sg-eyebrow { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* List and task rows */
+.sg-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.sg-row { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: var(--hairline) solid var(--line); min-height: var(--tap); }
+.sg-row:first-child { border-top: 0; }
+.sg-row__body { display: grid; gap: 2px; min-width: 0; }
+.sg-row__title { font: 600 16px/1.4 var(--font-body); }
+.sg-row__meta { font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+.sg-row--done .sg-row__title { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Checkbox: square, signal when ticked. Use on a real input. */
+.sg-check { appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 20px; height: 20px; border: var(--rule) solid var(--ink); border-radius: var(--radius-none); background: transparent; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+.sg-check:checked { background: var(--signal); border-color: var(--signal); }
+.sg-check:checked::after { content: ""; width: 10px; height: 6px; border: solid var(--on-signal); border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
+
+/* Field: label above, underline input. */
+.sg-field { display: grid; gap: 6px; }
+.sg-field__label { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.sg-input { min-height: var(--tap); padding: 10px 12px; border: 0; border-bottom: var(--rule) solid var(--ink-muted); border-radius: var(--radius-none); background: var(--surface); color: var(--ink); font: 400 15px/1.4 var(--font-body); width: 100%; box-sizing: border-box; }
+.sg-input::placeholder { color: var(--ink-muted); }
+.sg-input:focus { outline: none; border-bottom-color: var(--signal-ink); }
+.sg-field__hint { font-size: 13px; color: var(--ink-muted); }
+.sg-field--error .sg-input { border-bottom-color: var(--bad); }
+.sg-field--error .sg-field__hint { color: var(--bad); }
+
+/* Tabs: labels with a signal bar under the live one. */
+.sg-tabs { display: flex; gap: var(--space-5); border-bottom: var(--hairline) solid var(--line); overflow-x: auto; }
+.sg-tab { appearance: none; background: none; border: 0; padding: var(--space-3) 0; min-height: var(--tap); color: var(--ink-muted); font: 700 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 calc(-1 * var(--rule)) 0 transparent; transition: color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); white-space: nowrap; }
+.sg-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--signal); }
+
+/* Progress */
+.sg-progress { height: 8px; background: var(--surface-2); position: relative; overflow: hidden; }
+.sg-progress > span { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
+.sg-progress--good > span { background: var(--good); }
+
+/* Screen header */
+.sg-header { display: grid; gap: var(--space-2); }
+.sg-header__meta { display: flex; justify-content: space-between; gap: var(--space-3); font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.sg-header__title { margin: 0; font: 850 56px/.92 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+
+/* Toast: says what just happened, in the past tense. */
+.sg-toast { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--ink); color: var(--on-ink); font: 600 14px/1.3 var(--font-body); box-shadow: var(--shadow-overlay); }
+.sg-toast .sg-btn { min-height: 28px; padding: 0 10px; background: transparent; color: inherit; text-decoration: underline; }
+
+/* Empty state: say what goes here and how to add the first one. */
+.sg-empty { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-5) 0; border-top: var(--rule-heavy) solid var(--surface-2); }
+.sg-empty__title { margin: 0; font: 750 22px/1.1 var(--font-display); font-stretch: 80%; }
+.sg-empty p { margin: 0; color: var(--ink-muted); max-width: var(--measure); }
+
+/* Icons: Lucide outlines, squared off. */
+.sg-icon { width: var(--icon); height: var(--icon); stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
+
+/* Layout helpers */
+.sg-page { max-width: 960px; margin: 0 auto; padding-block: var(--space-6) var(--space-7); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: var(--space-6); }
+.sg-stack { display: grid; gap: var(--space-3); }
+.sg-cluster { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); }
+.sg-mono { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+/* Sounding: an app, not a page. Fixed full-screen screens, nothing scrolls the page. */
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+.screen { position: fixed; inset: 0; margin: 0 auto; max-width: 520px; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px));
+  animation: in var(--dur-base) var(--ease-out); }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fill { flex: 1 1 auto; min-height: 0; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* Top bar */
+.bar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); flex: none; }
+.bar__title { flex: 1; min-width: 0; display: grid; }
+.bar__title b { font: 750 22px/1.05 var(--font-display); font-stretch: 80%; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar__title span { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; border: 0; padding: 0; background: var(--surface); color: var(--ink); cursor: pointer; border-radius: 0; }
+.icon-btn:active { background: var(--surface-2); }
+.bar__end { font: 700 13px/1 var(--font-body); color: var(--ink-muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* Home */
+.home__head { display: grid; gap: var(--space-2); padding-top: var(--space-5); flex: none; }
+.home__title { margin: 0; font: 850 clamp(60px, 19vw, 96px)/.88 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; }
+.rings { display: grid; place-items: center; }
+.rings svg { width: min(100%, 300px); max-height: 100%; height: auto; }
+.rings circle, .rings rect { fill: none; stroke: var(--line); stroke-width: 2; }
+.rings .dot { fill: var(--ink); stroke: none; }
+.menu { display: grid; border-top: var(--rule-heavy) solid var(--ink); flex: none; }
+.menu__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; min-height: 68px; border: 0; border-bottom: var(--hairline) solid var(--line); background: none; text-align: left; cursor: pointer; }
+.menu__row:active { background: var(--surface); }
+.menu__name { display: block; font: 800 30px/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; }
+.menu__meta { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+.menu__end { display: flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); font: 700 13px/1 var(--font-body); }
+.home__foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; flex: none; }
+.home__log { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); flex: none; text-align: center; }
+
+/* Stars: a star shape in signal ink when earned. */
+.stars { display: inline-flex; gap: 2px; }
+.stars svg { width: 14px; height: 14px; fill: var(--line); }
+.stars svg.on { fill: var(--signal-ink); }
+.stars--big svg { width: 34px; height: 34px; }
+
+/* Campaign */
+.pack { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border: var(--hairline) solid var(--signal); }
+.pack--owned { border-color: var(--line); padding: var(--space-3) var(--space-4); }
+.pack__title { font: 750 22px/1.1 var(--font-display); font-stretch: 80%; text-transform: uppercase; }
+.pack__text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
+.pack__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+.chapters { display: grid; gap: var(--space-4); align-content: start; padding-bottom: var(--space-2); }
+.chapter { display: grid; gap: var(--space-2); }
+.chapter__head { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.chapter__no { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); flex: none; }
+.chapter__name { font: 750 20px/1.1 var(--font-display); font-stretch: 80%; text-transform: uppercase; flex: none; }
+.chapter__desc { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; border-top: var(--rule) solid var(--ink); padding-top: 2px; }
+.tile { display: grid; align-content: space-between; justify-items: start; gap: 6px; min-height: 58px; padding: 8px; border: 0; border-radius: 0; background: var(--surface); text-align: left; cursor: pointer; }
+.tile b { font: 800 20px/1 var(--font-display); font-stretch: 80%; }
+.tile--done { background: var(--surface-2); }
+.tile--next { background: var(--signal); color: var(--on-signal); }
+.tile--next .stars svg { fill: rgba(255,255,255,.35); }
+.tile:disabled { cursor: default; color: var(--ink-muted); opacity: .55; }
+.tile .sg-icon { width: 14px; height: 14px; }
+
+/* Game */
+.hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--rule-heavy) solid var(--ink); flex: none; }
+.hud__s { display: grid; gap: 2px; padding: 8px 8px 0 0; min-width: 0; }
+.hud__s + .hud__s { padding-left: 12px; border-left: var(--hairline) solid var(--line); }
+.hud__n { font: 800 34px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.hud__n--signal { color: var(--signal-ink); }
+.hud__l { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; flex: none; min-height: 21px; }
+.charges { display: flex; gap: 3px; flex: none; }
+.charges i { flex: 1; height: 6px; background: var(--surface-2); transition: background var(--dur-base) var(--ease-out); }
+.charges i.on { background: var(--signal); }
+.stage { display: grid; place-items: center; }
+.chart { display: grid; gap: 4px; }
+.axis { display: grid; font: 400 10px/1 var(--font-mono); color: var(--ink-muted); }
+.axis--y { align-items: center; justify-items: start; }
+.axis--x { grid-column: 2; justify-items: center; align-items: end; }
+.board { box-sizing: border-box; display: grid; gap: 2px; border-top: var(--rule-heavy) solid var(--ink); padding-top: 2px; }
+.cell { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; background: var(--surface); color: var(--ink); font: 800 calc(var(--cs, 40px) * .5)/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.cell small { font-size: .6em; margin-left: 1px; vertical-align: .45em; }
+.cell:disabled { cursor: default; }
+.cell--pinged { background: var(--surface-2); }
+.cell--sel { box-shadow: inset 0 0 0 var(--rule) var(--ink); }
+.cell--ring { box-shadow: inset 0 0 0 var(--rule) var(--signal-ink); }
+.cell--sweep { background: var(--surface-2); }
+.cell--marked::after { content: ""; width: 30%; height: var(--rule); background: var(--ink-muted); }
+.cell--whale { background: var(--signal); color: var(--on-signal); }
+.cell--missed { box-shadow: inset 0 0 0 var(--rule) var(--bad); color: var(--bad); }
+.cell--rock { background: repeating-linear-gradient(135deg, var(--surface-2) 0 3px, var(--ground) 3px 7px); cursor: default; }
+.cell svg { width: 58%; height: 58%; fill: currentColor; }
+.status { margin: 0; min-height: 42px; font: 600 15px/1.4 var(--font-body); flex: none; }
+.status .k { color: var(--signal-ink); }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; flex: none; }
+.tool { min-height: 48px; border: 0; border-radius: 0; background: var(--surface); color: var(--ink-muted); font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.tools .sg-btn { min-height: 48px; }
+
+/* Sheets */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 30; animation: fade var(--dur-base) var(--ease-out); }
+@keyframes fade { from { opacity: 0; } }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; max-height: 88%; box-sizing: border-box; z-index: 31; background: var(--surface); border-top: var(--rule-heavy) solid var(--ink); box-shadow: var(--shadow-overlay);
+  padding: var(--space-5) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, env(safe-area-inset-left, 0px));
+  display: grid; gap: var(--space-4); align-content: start; overflow-y: auto; overscroll-behavior: contain; animation: up var(--dur-base) var(--ease-out); }
+@keyframes up { from { transform: translateY(24px); opacity: 0; } }
+.sheet h2 { margin: 0; font: 800 38px/.95 var(--font-display); font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
+.sheet p { margin: 0; color: var(--ink-muted); }
+.sheet ol, .sheet ul { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2); }
+.sheet pre { margin: 0; padding: var(--space-3); background: var(--surface-2); font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.sheet .acts { display: grid; gap: 2px; }
+.sheet .acts .sg-btn { min-height: 50px; width: 100%; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hairline) solid var(--line); }
+.facts div { display: grid; gap: 2px; padding: 10px 8px 0 0; }
+.facts b { font: 800 28px/1 var(--font-display); font-stretch: 80%; }
+.facts span { font-size: 12px; color: var(--ink-muted); }
+.targets { display: grid; gap: 6px; }
+.targets div { display: flex; align-items: center; gap: var(--space-3); font-size: 14px; }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 52px; border-top: var(--hairline) solid var(--line); }
+.set b { font: 600 16px/1.3 var(--font-body); display: block; }
+.set small { color: var(--ink-muted); font-size: 13px; }
+.switch { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; margin: 0; background: var(--surface-2); border: var(--rule) solid var(--line); position: relative; cursor: pointer; border-radius: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--ink-muted); transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast); }
+.switch:checked { background: var(--signal); border-color: var(--signal); }
+.switch:checked::after { transform: translateX(22px); background: var(--on-signal); }
+.range { -webkit-appearance: none; appearance: none; width: 150px; height: 30px; background: transparent; margin: 0; }
+.range::-webkit-slider-runnable-track { height: 6px; background: var(--surface-2); }
+.range::-moz-range-track { height: 6px; background: var(--surface-2); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; background: var(--ink); border: 0; border-radius: 0; }
+.range::-moz-range-thumb { width: 22px; height: 22px; background: var(--ink); border: 0; border-radius: 0; }
+.range:disabled { opacity: .4; }
+.toast-wrap { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; justify-content: center; pointer-events: none; z-index: 40; }
+.sg-toast { transition: opacity var(--dur-base) var(--ease-out); }
+@media (max-height: 700px) { .home__head { padding-top: 0; } .menu__row { min-height: 58px; } .hud__n { font-size: 28px; } .status { min-height: 38px; font-size: 14px; } }
+
+body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* The app screens add their own safe-area padding. */
+</style>
+</head>
+<body>
+
+<!-- Home -->
+<section class="screen" id="home" aria-label="Home">
+  <header class="home__head">
+    <span class="sg-eyebrow">A sonar puzzle</span>
+    <h1 class="home__title">Sounding</h1>
+  </header>
+  <div class="rings fill" aria-hidden="true">
+    <svg viewBox="0 0 300 300"><rect x="105" y="105" width="90" height="90" transform="rotate(45 150 150)"/><rect x="70" y="70" width="160" height="160" transform="rotate(45 150 150)"/><rect x="38" y="38" width="224" height="224" transform="rotate(45 150 150)"/><rect class="dot" x="140" y="140" width="20" height="20"/></svg>
+  </div>
+  <nav class="menu" aria-label="Play">
+    <button class="menu__row" id="goDaily"><span><span class="menu__name">Daily chart</span><span class="menu__meta" id="dailyMeta"></span></span><span class="menu__end" id="dailyEnd"></span></button>
+    <button class="menu__row" id="goCampaign"><span><span class="menu__name">Campaign</span><span class="menu__meta" id="campMeta"></span></span><span class="menu__end" id="campEnd"></span></button>
+    <button class="menu__row" id="goPractice"><span><span class="menu__name">Practice</span><span class="menu__meta">A random 7 × 7 chart, as many as you like</span></span><span class="menu__end">CHEV</span></button>
+  </nav>
+  <div class="home__foot">
+    <button class="sg-btn sg-btn--quiet" data-open="help">How to play</button>
+    <button class="sg-btn sg-btn--quiet" data-open="settings">Settings</button>
+  </div>
+  <p class="home__log" id="homeLog"></p>
+</section>
+
+<!-- Campaign map -->
+<section class="screen" id="campaign" aria-label="Campaign" hidden>
+  <div class="bar">
+    <button class="icon-btn" data-back aria-label="Back">BACK</button>
+    <div class="bar__title"><span id="campCount">Twelve chapters</span><b>Campaign</b></div>
+    <span class="bar__end" id="campTotal"></span>
+  </div>
+  <div class="chapters fill scroll" id="chapters"></div>
+</section>
+
+<!-- Game -->
+<section class="screen" id="game" aria-label="Game" hidden>
+  <div class="bar">
+    <button class="icon-btn" data-back aria-label="Back">BACK</button>
+    <div class="bar__title"><span id="gEyebrow"></span><b id="gTitle"></b></div>
+    <button class="icon-btn" data-open="help" aria-label="How to play">HELP</button>
+  </div>
+  <div class="hud" aria-live="polite">
+    <div class="hud__s"><span class="hud__n hud__n--signal" id="hLeft"></span><span class="hud__l">pings left</span></div>
+    <div class="hud__s"><span class="hud__n" id="hFound"></span><span class="hud__l">whales found</span></div>
+    <div class="hud__s"><span class="hud__n" id="hThird"></span><span class="hud__l" id="hThirdL"></span></div>
+  </div>
+  <div class="charges" id="charges" aria-hidden="true"></div>
+  <div class="chips" id="chips"></div>
+  <div class="stage fill" id="stage">
+    <div class="chart" id="chart">
+      <div class="axis axis--y" id="axisY" aria-hidden="true"></div>
+      <div class="board" id="board" role="grid" aria-label="Sea chart"></div>
+      <div class="axis axis--x" id="axisX" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+  <div class="tools" id="tools" role="group" aria-label="What a tap does">
+    <button class="tool" id="toolPing" aria-pressed="true">Ping</button>
+    <button class="tool" id="toolMark" aria-pressed="false">Mark clear</button>
+  </div>
+  <div class="tools" id="overTools" hidden>
+    <button class="sg-btn sg-btn--quiet" id="btnRetry2">Play again</button>
+    <button class="sg-btn sg-btn--signal" id="btnResult">See result</button>
+  </div>
+</section>
+
+<!-- Sheets -->
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="sheet-intro" role="dialog" aria-labelledby="iTitle" hidden>
+  <span class="sg-eyebrow" id="iEyebrow"></span>
+  <h2 id="iTitle"></h2>
+  <p id="iText"></p>
+  <div class="facts" id="iFacts"></div>
+  <div class="targets" id="iTargets"></div>
+  <div class="acts"><button class="sg-btn sg-btn--signal" data-close>Start</button></div>
+</section>
+
+<section class="sheet" id="sheet-result" role="dialog" aria-labelledby="rTitle" hidden>
+  <span class="sg-eyebrow" id="rEyebrow"></span>
+  <h2 id="rTitle"></h2>
+  <div class="stars stars--big" id="rStars"></div>
+  <p id="rText"></p>
+  <pre id="rShare" hidden></pre>
+  <div class="acts" id="rActs"></div>
+</section>
+
+<section class="sheet" id="sheet-settings" role="dialog" aria-labelledby="sTitle" hidden>
+  <h2 id="sTitle">Settings</h2>
+  <div>
+    <label class="set"><span><b>Sonar sound</b><small>A soft ping and its echo</small></span><input type="checkbox" class="switch" id="optSound"></label>
+    <label class="set"><span><b>Volume</b></span><input type="range" class="range" id="optVol" min="0" max="100" step="5" aria-label="Volume"></label>
+    <label class="set"><span><b>Echo return</b><small>Further whales echo later</small></span><input type="checkbox" class="switch" id="optEcho"></label>
+    <label class="set"><span><b>Haptics</b><small>A tap when you find a whale</small></span><input type="checkbox" class="switch" id="optHaptic"></label>
+    <div class="set"><span><b>Campaign progress</b><small id="resetNote">Clears your stars</small></span><button class="sg-btn sg-btn--quiet sg-btn--small" id="btnReset">Reset</button></div>
+  </div>
+  <div class="acts"><button class="sg-btn" data-close>Done</button></div>
+</section>
+
+<section class="sheet" id="sheet-help" role="dialog" aria-labelledby="hTitle" hidden>
+  <h2 id="hTitle">How to play</h2>
+  <ol>
+    <li>Whales are hiding on the chart. Tap a square to send a ping.</li>
+    <li>The number that comes back is how many steps it is to the nearest whale, across and up or down, never diagonally. A 0 means you hit one.</li>
+    <li>The blue outline shows every square that distance away. Tap any number to see its outline again.</li>
+    <li>Whales are always at least three steps apart. Use Mark clear for squares you have ruled out.</li>
+    <li>Find them all before your pings run out.</li>
+  </ol>
+  <span class="sg-eyebrow">In the campaign</span>
+  <ul>
+    <li><b>Reefs.</b> Striped squares are rock. No whale hides there and you cannot ping them.</li>
+    <li><b>Calves.</b> A calf swims right beside its mother, touching her square. Find one and the other is next to it.</li>
+    <li><b>Murky water.</b> Far echoes blur. A 3+ means the nearest whale is three or more steps away. In sea fog, a 2+.</li>
+    <li><b>Stars.</b> One for finding them all, two for par, three for a perfect sounding. Every chart is new each try.</li>
+  </ul>
+  <div class="acts"><button class="sg-btn" data-close>Got it</button></div>
+</section>
+
+<div class="toast-wrap"><div class="sg-toast" id="toast" hidden></div></div>
+
+<script>
+(function () {
+  "use strict";
+  /* ---------- content ---------- */
+  var CHAPTERS = [
+    ["Shallows", "Small charts to learn the echo."],
+    ["Open water", "The full chart, then bigger, with fewer spare pings."],
+    ["Reefs", "Striped rock squares hold no whales and cannot be pinged."],
+    ["Calving grounds", "A calf swims right beside its mother. Find both."],
+    ["Murky water", "Far echoes blur. Big numbers show as 3+ or 4+."],
+    ["The deep", "The big chart, with everything at once."],
+    ["Kelp forest", "More rock than water. Read the gaps."],
+    ["Sea fog", "Only echoes of 1 come back clear. Everything else is 2+."],
+    ["Migration", "Big pods passing through. Five, six, seven whales."],
+    ["Calving season", "Mothers and calves everywhere."],
+    ["Night watch", "Reefs, calves and murky water, all in the dark."],
+    ["The abyss", "The hardest charts in the sea."]
+  ];
+  // The first 24 levels are free. Chapters 7 to 12 are the Deep Waters pack, one in-app purchase.
+  var FREE = 24, PACK_ID = "com.rawgabbits.sounding.deepwaters";
+  // [chapter, name, size, pods (1 = whale, 2 = mother and calf), reefs, murky cap, pings, par, perfect]
+  // Ping budgets come from simulating a plain solver thousands of times per level.
+  var LEVELS = [
+    [0,"First echo",5,"1",0,0,4,3,2],[0,"Two tails",5,"11",0,0,8,6,4],[0,"Kelp edge",6,"11",0,0,8,6,5],[0,"Little pod",6,"111",0,0,12,9,7],
+    [1,"Blue line",7,"111",0,0,12,9,8],[1,"Lean tanks",7,"111",0,0,11,9,7],[1,"Wide sea",8,"111",0,0,12,10,8],[1,"Four of them",8,"1111",0,0,16,13,11],
+    [2,"Coral garden",7,"111",6,0,11,9,7],[2,"Narrows",7,"111",10,0,11,9,7],[2,"Atoll",8,"1111",8,0,15,12,10],[2,"Shipwreck",8,"1111",12,0,14,12,10],
+    [3,"New calf",6,"2",0,0,5,4,3],[3,"Nursery",7,"21",0,0,11,9,8],[3,"Escort",7,"211",0,0,17,14,12],[3,"Two families",8,"221",0,0,19,17,14],
+    [4,"Silt",7,"111",0,4,12,10,8],[4,"Plankton bloom",7,"111",0,3,13,11,9],[4,"Estuary",8,"1111",6,3,18,15,12],[4,"Storm run-off",8,"211",0,3,19,17,14],
+    [5,"Drop-off",9,"1111",0,0,16,13,11],[5,"Seamount",9,"2111",8,0,21,19,16],[5,"Midnight zone",9,"11111",0,4,20,18,15],[5,"The great pod",9,"2211",10,4,24,21,19],
+    // Deep Waters pack (chapters 7 to 12). Budgets from tools/tune.js.
+    [6,"Kelp forest",8,"111",18,0,9,8,7],[6,"Holdfast",8,"1111",22,0,12,11,9],[6,"Canopy",9,"1111",24,0,13,11,10],[6,"Sea otter bay",9,"11111",28,0,16,14,12],
+    [7,"Sea mist",7,"111",0,2,13,11,10],[7,"Haar",8,"111",0,2,16,14,12],[7,"Lighthouse rocks",8,"1111",6,2,18,16,14],[7,"Whiteout",9,"1111",0,2,22,19,17],
+    [8,"Passage",8,"11111",0,0,19,17,14],[8,"Feeding run",9,"111111",0,0,25,22,19],[8,"Bubble net",9,"111111",8,0,23,20,17],[8,"Superpod",9,"1111111",0,0,28,25,21],
+    [9,"Three mothers",8,"222",0,0,20,18,15],[9,"Creche",9,"2221",0,0,27,24,21],[9,"Lagoon",9,"2222",8,0,27,24,21],[9,"Calving season",9,"22211",0,0,32,28,24],
+    [10,"Dusk",8,"211",6,3,17,15,13],[10,"Moonless",8,"2111",0,3,24,21,18],[10,"Night reef",9,"2211",14,3,25,22,19],[10,"Graveyard shift",9,"22111",8,3,30,26,23],
+    [11,"Black smoker",9,"22211",12,4,30,26,23],[11,"Trench",9,"221111",10,0,32,28,24],[11,"Hadal zone",9,"221111",6,3,35,31,27],[11,"Leviathan",9,"222111",12,3,35,31,27]
+  ].map(function (a, i) { return { i: i, ch: a[0], li: i % 4, name: a[1], n: a[2], pods: a[3].split("").map(Number), reefs: a[4], cap: a[5], pings: a[6], par: a[7], perfect: a[8] }; });
+
+  var STORE_URL = "apps.apple.com/app/id6841010481";
+  // The free web demo (demo/index.html) sets SOUNDING_DEMO: daily chart and practice only; the campaign lives in the app.
+  var DEMO = !!window.SOUNDING_DEMO;
+  function openStore() { location.href = "https://" + STORE_URL; }
+  var DAILY_N = 7, DAILY_W = 3, DAILY_P = 11, SPACING = 3, EPOCH = Date.UTC(2026, 10, 30), LETTERS = "ABCDEFGHI";
+  var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var FLUKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-.9 0-1.4-.6-1.4-1.6 0-2.3.5-4.4 1-6.2-1.6 1.4-4 2.2-6.4 1.8C2.5 14.6 1 12.4 1 9.6c1.6 1.2 3.4 1.5 5.1 1 1.9-.6 3.4-2 4.6-3.6.4-.5.8-.7 1.3-.7s.9.2 1.3.7c1.2 1.6 2.7 3 4.6 3.6 1.7.5 3.5.2 5.1-1 0 2.8-1.5 5-4.2 5.4-2.4.4-4.8-.4-6.4-1.8.5 1.8 1 3.9 1 6.2 0 1-.5 1.6-1.4 1.6z"/></svg>';
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3-6.3-3.9-6.3 3.9 1.7-7.3L2 9.5l7.1-.6z"/></svg>';
+  var ICON = {
+    back: '<svg class="sg-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    help: '<svg class="sg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
+    chev: '<svg class="sg-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    lock: '<svg class="sg-icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+  };
+
+  /* ---------- pure game logic ---------- */
+  function dist(a, b, n) { return Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n)); }
+  function nbrs(c, n) { var r = [], x = c % n, y = Math.floor(c / n); if (x > 0) r.push(c - 1); if (x < n - 1) r.push(c + 1); if (y > 0) r.push(c - n); if (y < n - 1) r.push(c + n); return r; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // The daily chart keeps the 1.0 generator so every phone gets the same sea.
+  function placeDaily(rand) {
+    for (;;) {
+      var w = [], tries = 0;
+      while (w.length < DAILY_W && tries < 500) { tries++; var c = Math.floor(rand() * DAILY_N * DAILY_N); if (w.every(function (x) { return dist(x, c, DAILY_N) >= SPACING; })) w.push(c); }
+      if (w.length === DAILY_W) return w;
+    }
+  }
+  function placeLevel(L, rand) {
+    var n = L.n;
+    for (var t = 0; t < 5000; t++) {
+      var rocks = [], pods = [], ok = true;
+      while (rocks.length < L.reefs) { var r = Math.floor(rand() * n * n); if (rocks.indexOf(r) < 0) rocks.push(r); }
+      for (var p = 0; p < L.pods.length && ok; p++) {
+        var placed = false;
+        for (var k = 0; k < 300 && !placed; k++) {
+          var c = Math.floor(rand() * n * n); if (rocks.indexOf(c) >= 0) continue;
+          var cells = [c];
+          if (L.pods[p] === 2) { var ns = nbrs(c, n).filter(function (x) { return rocks.indexOf(x) < 0; }); if (!ns.length) continue; cells.push(ns[Math.floor(rand() * ns.length)]); }
+          if (pods.every(function (q) { return q.every(function (a) { return cells.every(function (b) { return dist(a, b, n) >= SPACING; }); }); })) { pods.push(cells); placed = true; }
+        }
+        if (!placed) ok = false;
+      }
+      if (ok) return { rocks: rocks, pods: pods };
+    }
+    throw new Error("no layout");
+  }
+  function coord(c, n) { return LETTERS[c % n] + (Math.floor(c / n) + 1); }
+
+  /* ---------- dates ---------- */
+  function today() { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), wd: d.getDay() }; }
+  function dayKey(t) { return t.y + "-" + String(t.m + 1).padStart(2, "0") + "-" + String(t.d).padStart(2, "0"); }
+  function dayLabel(t) { return DAYS[t.wd] + " " + t.d + " " + MONTHS[t.m]; }
+  function dayNo(t) { return Math.round((Date.UTC(t.y, t.m, t.d) - EPOCH) / 86400000) + 1; }
+  function prevKey(key) { var p = key.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2]) - 86400000).toISOString().slice(0, 10); }
+
+  /* ---------- storage (per phone, may be unavailable) ---------- */
+  function load(k, fallback) { try { var v = localStorage.getItem("sounding:" + k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+  function save(k, v) { try { localStorage.setItem("sounding:" + k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- games ---------- */
+  var T = today(), KEY = dayKey(T);
+  function mkGame(o) { o.shots = o.shots || []; o.marks = o.marks || []; o.rocks = o.rocks || []; o.cap = o.cap || 0; o.over = !!o.over; o.won = !!o.won; o.whales = [].concat.apply([], o.pods); return o; }
+  function newDaily() { var w = placeDaily(rng(hash("sounding:" + KEY))); return mkGame({ kind: "daily", key: KEY, n: DAILY_N, pods: w.map(function (c) { return [c]; }), max: DAILY_P }); }
+  function newPractice() { var w = placeDaily(rng((Math.random() * 4294967296) >>> 0)); return mkGame({ kind: "practice", n: DAILY_N, pods: w.map(function (c) { return [c]; }), max: DAILY_P }); }
+  function newLevel(i) { var L = LEVELS[i], lay = placeLevel(L, rng((Math.random() * 4294967296) >>> 0)); return mkGame({ kind: "level", level: i, n: L.n, pods: lay.pods, rocks: lay.rocks, cap: L.cap, max: L.pings, par: L.par, perfect: L.perfect }); }
+  // 1.0 saved games used "pings" for the shots list.
+  function revive(g, kind) {
+    if (!g) return null;
+    if (Array.isArray(g.pings) && !g.shots) return mkGame({ kind: kind, key: g.key, n: DAILY_N, pods: g.whales.map(function (c) { return [c]; }), max: DAILY_P, shots: g.pings, marks: g.marks, over: g.over, won: g.won });
+    return g.pods ? mkGame(g) : null;
+  }
+  function echo(g, c) { var m = 99; g.whales.forEach(function (w) { m = Math.min(m, dist(w, c, g.n)); }); return m; }
+  function blurred(g, v) { return g.cap && v >= g.cap; }
+  function shotAt(g, c) { for (var k = 0; k < g.shots.length; k++) if (g.shots[k].c === c) return g.shots[k]; return null; }
+  function found(g) { return g.shots.filter(function (p) { return p.v === 0; }).length; }
+  function starsFor(g) { var n = g.shots.length; return !g.won ? 0 : n <= g.perfect ? 3 : n <= g.par ? 2 : 1; }
+
+  /* ---------- state ---------- */
+  var hot = window.claude && window.claude.hot;
+  var S = { screen: "home", game: null, tool: "ping", sel: null, daily: null, practice: null, level: null, sheet: null };
+  var prefs = Object.assign({ sound: true, vol: 40, echo: true, haptic: true }, load("prefs", {}));
+  var prog = Object.assign({ stars: {}, best: {} }, load("camp", {}));
+
+  /* ---------- Deep Waters pack (StoreKit through the app's Store plugin) ---------- */
+  // On the web (the Artifact preview) the pack is open. In the iPhone app it opens after a purchase
+  // or a restore; the entitlement is cached so it works offline, and checked again at launch.
+  var store = { native: false, owned: !!load("pack", false), price: null, busy: false };
+  function storeCall(method, args) {
+    var C = window.Capacitor;
+    if (!(C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise)) return Promise.reject(new Error("web"));
+    return C.nativePromise("Store", method, args || {});
+  }
+  function hasPack() { return !store.native || store.owned; }
+  function setOwned(v) { store.owned = !!v; save("pack", store.owned); if (S.screen === "campaign") renderCampaign(); else if (S.screen === "home") renderHome(); }
+  (function initStore() {
+    var C = window.Capacitor;
+    store.native = !!(C && C.isNativePlatform && C.isNativePlatform());
+    if (!store.native) return;
+    storeCall("products", { ids: [PACK_ID] }).then(function (r) { var p = (r.products || [])[0]; if (p) { store.price = p.displayPrice; if (S.screen === "campaign") renderCampaign(); } }).catch(function () {});
+    // Only a positive answer changes the cache: offline or signed out, keep what we had.
+    storeCall("entitlements").then(function (r) { if ((r.ids || []).indexOf(PACK_ID) >= 0) setOwned(true); }).catch(function () {});
+  })();
+  function buyPack() {
+    if (store.busy) return; store.busy = true; renderCampaign();
+    storeCall("purchase", { id: PACK_ID }).then(function (r) {
+      store.busy = false;
+      if (r.status === "purchased") { setOwned(true); toast("Deep Waters unlocked"); }
+      else if (r.status === "pending") { renderCampaign(); toast("Waiting for approval"); }
+      else renderCampaign();
+    }).catch(function () { store.busy = false; renderCampaign(); toast("The App Store did not answer. Try again later."); });
+  }
+  function restorePack() {
+    if (store.busy) return; store.busy = true; renderCampaign();
+    storeCall("restore").then(function (r) {
+      store.busy = false;
+      if ((r.ids || []).indexOf(PACK_ID) >= 0) { setOwned(true); toast("Deep Waters restored"); } else { renderCampaign(); toast("No purchase found for this Apple account"); }
+    }).catch(function () { store.busy = false; renderCampaign(); toast("The App Store did not answer. Try again later."); });
+  }
+  function persist() {
+    save("game:" + KEY, S.daily); save("practice", S.practice); save("level", S.level); save("camp", prog); save("prefs", prefs);
+  }
+
+  /* ---------- sound: a soft sonar ping, then a quieter echo that comes back later from further away ---------- */
+  var AC = null, master = null, wet = null;
+  function audio() {
+    if (!prefs.sound) return null;
+    try {
+      if (!AC) {
+        var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
+        AC = new Ctx(); master = AC.createGain(); master.connect(AC.destination);
+        // a short watery tail: feedback delay through a low-pass filter
+        var d = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
+        d.delayTime.value = 0.13; fb.gain.value = 0.32; lp.type = "lowpass"; lp.frequency.value = 1800;
+        wet = AC.createGain(); wet.gain.value = 0.35;
+        wet.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
+      }
+      if (AC.state === "suspended") AC.resume();
+      master.gain.value = Math.pow(prefs.vol / 100, 1.6) * 0.9;
+      return AC;
+    } catch (e) { return null; }
+  }
+  function tone(f0, f1, at, len, peak, opts) {
+    var ac = audio(); if (!ac) return;
+    opts = opts || {};
+    var t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), out = g;
+    o.type = opts.type || "sine";
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g);
+    if (opts.muffle) { var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700; g.connect(f); out = f; }
+    out.connect(master); out.connect(wet);
+    o.start(t); o.stop(t + len + 0.05);
+  }
+  var sfx = {
+    ping: function (v, murky) {
+      tone(1480, 1180, 0, 0.7, 0.16);
+      if (prefs.echo && v > 0) tone(1180, 1000, 0.18 + v * 0.075, 0.45, murky ? 0.035 : 0.05, { muffle: murky });
+    },
+    hit: function () { tone(1480, 1180, 0, 0.5, 0.12); tone(392, 380, 0.12, 0.9, 0.12); tone(587, 575, 0.16, 0.8, 0.06); },
+    win: function () { [523, 659, 784].forEach(function (f, k) { tone(f, f, 0.25 + k * 0.16, 0.9, 0.08); }); },
+    lose: function () { tone(330, 247, 0.2, 1.1, 0.08); },
+    tick: function () { tone(1480, 1180, 0, 0.5, 0.12); }
+  };
+  function haptic(kind) {
+    if (!prefs.haptic) return;
+    try {
+      var C = window.Capacitor;
+      if (C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise) C.nativePromise("Haptics", kind === "win" ? "notification" : "impact", kind === "win" ? { type: "SUCCESS" } : { style: kind === "hit" ? "MEDIUM" : "LIGHT" }).catch(function () {});
+      else if (navigator.vibrate) navigator.vibrate(kind === "hit" ? 35 : kind === "win" ? [30, 60, 30] : 8);
+    } catch (e) {}
+  }
+
+  /* ---------- DOM helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function stars(n, total) { var s = ""; for (var k = 0; k < (total || 3); k++) s += STAR.replace("<svg", '<svg class="' + (k < n ? "on" : "") + '"'); return '<span class="stars" aria-label="' + n + ' of 3 stars">' + s + "</span>"; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  document.querySelectorAll("[data-back]").forEach(function (b) { b.innerHTML = ICON.back; });
+  document.querySelectorAll('[aria-label="How to play"]').forEach(function (b) { b.innerHTML = ICON.help; });
+  document.querySelectorAll(".menu__end").forEach(function (b) { if (b.textContent === "CHEV") b.innerHTML = ICON.chev; });
+
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false; t.style.opacity = 1;
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.opacity = 0; setTimeout(function () { t.hidden = true; }, 220); }, 1800);
+  }
+
+  /* ---------- screens and sheets ---------- */
+  function show(name) {
+    S.screen = name; closeSheet();
+    ["home", "campaign", "game"].forEach(function (s) { $(s).hidden = s !== name; });
+    if (name === "home") renderHome(); else if (name === "campaign") renderCampaign(); else { buildBoard(); renderGame(); fit(); }
+  }
+  function openSheet(name) {
+    closeSheet(); S.sheet = name; $("scrim").hidden = false; $("sheet-" + name).hidden = false;
+    if (name === "settings") renderSettings();
+    var f = $("sheet-" + name).querySelector(".sg-btn"); if (f) f.focus({ preventScroll: true });
+  }
+  function closeSheet() { if (!S.sheet) return; $("sheet-" + S.sheet).hidden = true; $("scrim").hidden = true; S.sheet = null; }
+
+  /* ---------- home ---------- */
+  function totalStars() { return Object.keys(prog.stars).reduce(function (a, k) { return a + prog.stars[k]; }, 0); }
+  function unlocked(i) { if (i >= FREE && !hasPack()) return false; return i === 0 || i === FREE || (prog.stars[i - 1] || 0) > 0; }
+  function playable() { return hasPack() ? LEVELS.length : FREE; }
+  function nextLevel() { for (var i = 0; i < playable(); i++) if (!prog.stars[i]) return unlocked(i) ? i : -1; return -1; }
+  function renderHome() {
+    var d = S.daily;
+    $("dailyMeta").textContent = "No. " + dayNo(T) + " · " + dayLabel(T);
+    $("dailyEnd").innerHTML = d.over ? (d.won ? "Found in " + d.shots.length : "Got away") + ICON.chev : d.shots.length ? "In play" + ICON.chev : '<span class="sg-pill sg-pill--signal">New</span>' + ICON.chev;
+    var nx = nextLevel();
+    var all = playable() * 3;
+    $("campMeta").textContent = nx >= 0 ? "Chapter " + (LEVELS[nx].ch + 1) + " · " + CHAPTERS[LEVELS[nx].ch][0] : !hasPack() ? "Deep Waters: 24 more charts" : totalStars() >= all ? "Every star found" : "All " + playable() + " charts sounded";
+    $("campEnd").innerHTML = totalStars() + " / " + all + " " + stars(1, 1) + ICON.chev;
+    if (DEMO) { $("campMeta").textContent = "24 free charts plus Deep Waters, in the iPhone app"; $("campEnd").innerHTML = "App Store" + ICON.chev; }
+    var log = load("log", {}), keys = Object.keys(log), won = keys.filter(function (k) { return log[k].won; });
+    var streak = 0, k = log[KEY] ? KEY : prevKey(KEY); while (log[k] && log[k].won) { streak++; k = prevKey(k); }
+    var best = won.reduce(function (m, k) { return Math.min(m, log[k].pings); }, Infinity);
+    $("homeLog").textContent = DEMO && !keys.length ? "Free web demo. Get the iPhone app for the campaign, haptics and offline play." : keys.length ? "Daily: " + keys.length + " played · " + streak + " day streak · best " + (best === Infinity ? "–" : best + " pings") : "Works offline. Your progress stays on this phone.";
+  }
+
+  /* ---------- campaign map ---------- */
+  function renderCampaign() {
+    $("campTotal").innerHTML = totalStars() + " / " + playable() * 3 + " " + stars(1, 1);
+    $("campCount").textContent = CHAPTERS.length === 12 ? "Twelve chapters" : CHAPTERS.length + " chapters";
+    var box = $("chapters"); box.innerHTML = "";
+    var nx = nextLevel();
+    CHAPTERS.forEach(function (c, ci) {
+      if (ci === LEVELS[FREE].ch) box.appendChild(packCard());
+      var ch = el("div", "chapter");
+      ch.appendChild(el("div", "chapter__head", '<span class="chapter__no">' + String(ci + 1).padStart(2, "0") + '</span><span class="chapter__name">' + c[0] + '</span><span class="chapter__desc">' + c[1] + "</span>"));
+      var tiles = el("div", "tiles");
+      LEVELS.filter(function (L) { return L.ch === ci; }).forEach(function (L) {
+        var s = prog.stars[L.i] || 0, open = unlocked(L.i);
+        var t = el("button", "tile" + (s ? " tile--done" : "") + (L.i === nx ? " tile--next" : ""));
+        t.disabled = !open; t.dataset.level = L.i;
+        t.setAttribute("aria-label", "Level " + (ci + 1) + "-" + (L.li + 1) + ", " + L.name + (open ? ", " + s + " stars" : ", locked"));
+        t.innerHTML = "<b>" + (ci + 1) + "-" + (L.li + 1) + "</b>" + (open ? stars(s) : ICON.lock);
+        tiles.appendChild(t);
+      });
+      ch.appendChild(tiles); box.appendChild(ch);
+    });
+    var cur = box.querySelector(".tile--next"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
+  function packCard() {
+    var c = el("div", "pack" + (hasPack() ? " pack--owned" : ""));
+    if (hasPack()) { c.innerHTML = '<span class="sg-eyebrow">Deep Waters</span><p class="pack__text">Six more chapters, 24 charts. ' + (store.native ? "Yours to keep." : "Open in this preview.") + "</p>"; return c; }
+    c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Six new chapters: kelp forests, sea fog, migrating pods, calving season, night watch and the abyss. One purchase, no ads, nothing collected. The daily chart stays free.</p>';
+    var acts = el("div", "pack__acts");
+    var buy = btn(store.busy ? "Opening the App Store…" : store.price ? "Unlock for " + store.price : "Unlock Deep Waters", "sg-btn--signal", buyPack);
+    var res = btn("Restore purchase", "sg-btn--quiet", restorePack);
+    buy.disabled = res.disabled = store.busy;
+    acts.appendChild(buy); acts.appendChild(res); c.appendChild(acts);
+    return c;
+  }
+  $("chapters").addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t && !t.disabled) startLevel(+t.dataset.level); });
+
+  function startLevel(i) {
+    S.level = newLevel(i); S.game = S.level; S.sel = null; S.tool = "ping"; persist();
+    show("game"); intro(i);
+  }
+  function intro(i) {
+    var L = LEVELS[i], w = L.pods.reduce(function (a, b) { return a + b; }, 0), extra = [];
+    $("iEyebrow").textContent = "Chapter " + (L.ch + 1) + " · " + CHAPTERS[L.ch][0] + " · Level " + (L.li + 1);
+    $("iTitle").textContent = L.name;
+    var calves = L.pods.filter(function (p) { return p === 2; }).length;
+    if (calves) extra.push(calves === 1 ? "One whale has a calf right beside her." : ["", "", "Two", "Three", "Four"][calves] + " whales have calves right beside them.");
+    if (L.reefs) extra.push(L.reefs + " reef squares. Nothing hides in rock.");
+    if (L.cap) extra.push("Murky water: echoes of " + L.cap + " or more show as " + L.cap + "+.");
+    if (!extra.length) extra.push(L.li === 0 && L.ch === 0 ? "One whale on a small chart. Ping, read the number, close in." : CHAPTERS[L.ch][1]);
+    $("iText").textContent = extra.join(" ");
+    $("iFacts").innerHTML = "<div><b>" + L.n + " × " + L.n + "</b><span>chart</span></div><div><b>" + w + "</b><span>whales</span></div><div><b>" + L.pings + "</b><span>pings</span></div>";
+    var best = prog.best[i];
+    $("iTargets").innerHTML = "<div>" + stars(1) + "<span>Find every whale</span></div><div>" + stars(2) + "<span>In " + L.par + " pings or fewer</span></div><div>" + stars(3) + "<span>In " + L.perfect + " or fewer</span></div>" + (best ? '<div><span class="sg-mono">Your best: ' + best + " pings</span></div>" : "");
+    openSheet("intro");
+  }
+
+  /* ---------- game screen ---------- */
+  var board = $("board"), cells = [], builtFor = null;
+  function buildBoard() {
+    var g = S.game; if (builtFor === g) return; builtFor = g;
+    var n = g.n; board.innerHTML = ""; cells = [];
+    board.style.gridTemplateColumns = "repeat(" + n + ", minmax(0, 1fr))";
+    board.setAttribute("aria-label", n + " by " + n + " sea chart");
+    for (var i = 0; i < n * n; i++) { var b = el("button", "cell"); b.type = "button"; b.dataset.i = i; b.setAttribute("role", "gridcell"); board.appendChild(b); cells.push(b); }
+    $("axisY").innerHTML = ""; $("axisX").innerHTML = "";
+    for (var k = 0; k < n; k++) { $("axisY").appendChild(el("span", "", String(k + 1))); $("axisX").appendChild(el("span", "", LETTERS[k])); }
+    var ch = $("charges"); ch.innerHTML = ""; for (var j = 0; j < g.max; j++) ch.appendChild(document.createElement("i"));
+  }
+  // Size the board to the space between the top bar and the controls, so nothing scrolls.
+  function fit() {
+    if (S.screen !== "game") return;
+    var st = $("stage"), n = S.game.n, ax = 16, gap = 4;
+    var size = Math.floor(Math.min(st.clientWidth - ax - gap, st.clientHeight - ax - gap - 6));
+    size = Math.max(140, size);
+    var cs = (size - (n - 1) * 2) / n;
+    $("chart").style.gridTemplateColumns = ax + "px " + size + "px";
+    $("chart").style.gridTemplateRows = (size + 6) + "px " + ax + "px";
+    board.style.width = size + "px"; board.style.height = (size + 6) + "px";
+    board.style.gridTemplateRows = "repeat(" + n + ", " + cs + "px)";
+    board.style.setProperty("--cs", cs + "px");
+    $("axisY").style.gridTemplateRows = "6px repeat(" + n + ", " + cs + "px)"; $("axisY").style.rowGap = "2px";
+    if (!$("axisY").firstChild || $("axisY").firstChild.className !== "pad") $("axisY").insertBefore(el("span", "pad"), $("axisY").firstChild);
+    $("axisX").style.gridTemplateColumns = "repeat(" + n + ", " + cs + "px)"; $("axisX").style.columnGap = "2px";
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($("stage")); else window.addEventListener("resize", fit);
+
+  function renderGame() {
+    var g = S.game, n = g.n, L = g.kind === "level" ? LEVELS[g.level] : null;
+    if (L) { $("gEyebrow").textContent = "Chapter " + (L.ch + 1) + " · Level " + (L.li + 1); $("gTitle").textContent = L.name; }
+    else if (g.kind === "daily") { $("gEyebrow").textContent = "Daily · " + dayLabel(T); $("gTitle").textContent = "Chart No. " + dayNo(T); }
+    else { $("gEyebrow").textContent = "Practice"; $("gTitle").textContent = "Random chart"; }
+    var left = g.max - g.shots.length, f = found(g);
+    $("hLeft").textContent = left; $("hFound").textContent = f + "/" + g.whales.length;
+    if (L) { $("hThird").textContent = g.par; $("hThirdL").textContent = "par"; }
+    else if (g.kind === "daily") { var log = load("log", {}), s = 0, k = log[KEY] ? KEY : prevKey(KEY); while (log[k] && log[k].won) { s++; k = prevKey(k); } $("hThird").textContent = s; $("hThirdL").textContent = "day streak"; }
+    else { $("hThird").textContent = n + "×" + n; $("hThirdL").textContent = "chart"; }
+    Array.prototype.forEach.call($("charges").children, function (e, k) { e.className = k < left ? "on" : ""; });
+    var chips = [];
+    if (L) { if (g.rocks.length) chips.push("Reefs"); if (L.pods.indexOf(2) >= 0) chips.push("Calves"); if (g.cap) chips.push("Murky " + g.cap + "+"); if (!chips.length) chips.push(CHAPTERS[L.ch][0]); }
+    else chips.push(g.kind === "daily" ? "Same chart for everyone today" : "Unlimited");
+    $("chips").innerHTML = chips.map(function (c) { return '<span class="sg-pill">' + c + "</span>"; }).join("");
+
+    var sel = S.sel != null ? shotAt(g, S.sel) : null;
+    cells.forEach(function (e, c) {
+      var p = shotAt(g, c), cls = "cell", label = coord(c, n), rock = g.rocks.indexOf(c) >= 0;
+      if (rock) { cls += " cell--rock"; e.innerHTML = ""; label += ", reef"; }
+      else if (p && p.v === 0) { cls += " cell--whale"; e.innerHTML = FLUKE; label += ", whale found"; }
+      else if (p) { cls += " cell--pinged"; e.innerHTML = blurred(g, p.v) ? "<span>" + g.cap + "<small>+</small></span>" : p.v; label += blurred(g, p.v) ? ", " + g.cap + " or more steps" : ", " + p.v + " steps to nearest whale"; }
+      else if (g.over && g.whales.indexOf(c) >= 0) { cls += " cell--missed"; e.innerHTML = FLUKE; label += ", whale you missed"; }
+      else { e.innerHTML = ""; if (g.marks.indexOf(c) >= 0) { cls += " cell--marked"; label += ", marked clear"; } else label += ", unknown"; }
+      if (sel && sel.v > 0 && !rock) { if (c === sel.c) cls += " cell--sel"; else if (!blurred(g, sel.v) && dist(c, sel.c, n) === sel.v && !(p && p.v === 0)) cls += " cell--ring"; }
+      e.className = cls; e.setAttribute("aria-label", label);
+      e.disabled = rock || (g.over && !p);
+    });
+
+    var st = $("status"), rem = g.whales.length - f;
+    if (g.over) st.textContent = g.won ? "Pod found in " + g.shots.length + " pings." : "Out of pings. The pod got away.";
+    else if (!g.shots.length) st.textContent = S.tool === "mark" ? "Tap squares you have ruled out." : "Tap any square to send your first ping.";
+    else if (sel && sel.v === 0) st.textContent = "Whale at " + coord(sel.c, n) + ". " + (rem ? rem + " still out there." : "") + (L && L.pods.indexOf(2) >= 0 ? " Calves stay touching." : "");
+    else if (sel && blurred(g, sel.v)) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": murky. The nearest whale is "); var b = el("span", "k"); b.textContent = g.cap + " or more"; st.append(b, " steps away."); }
+    else if (sel) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": nearest whale is "); var k2 = el("span", "k"); k2.textContent = sel.v + (sel.v === 1 ? " step" : " steps"); st.append(k2, " away, on the blue outline."); }
+    else st.textContent = S.tool === "mark" ? "Tap squares you have ruled out. Tap again to clear." : "Tap a square to ping it.";
+
+    $("toolPing").setAttribute("aria-pressed", S.tool === "ping");
+    $("toolMark").setAttribute("aria-pressed", S.tool === "mark");
+    $("tools").hidden = g.over; $("overTools").hidden = !g.over;
+    $("btnRetry2").textContent = g.kind === "daily" ? "Practice" : g.kind === "level" ? "Try again" : "New chart";
+  }
+
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, sweepT = [];
+  function sweep(c, v) {
+    sweepT.forEach(clearTimeout); sweepT = [];
+    cells.forEach(function (e) { e.classList.remove("cell--sweep"); });
+    var n = S.game.n; if (reduced || v < 2) return;
+    for (var k = 1; k < v; k++) (function (k) {
+      sweepT.push(setTimeout(function () { cells.forEach(function (e, i) { e.classList.toggle("cell--sweep", dist(i, c, n) === k && !/pinged|whale|rock/.test(e.className)); }); }, k * 60));
+    })(k);
+    sweepT.push(setTimeout(function () { cells.forEach(function (e) { e.classList.remove("cell--sweep"); }); }, v * 60));
+  }
+
+  function tap(c) {
+    var g = S.game, p = shotAt(g, c);
+    if (g.rocks.indexOf(c) >= 0) return;
+    if (p) { S.sel = (S.sel === c ? null : c); renderGame(); return; }
+    if (g.over) return;
+    if (S.tool === "mark") { var at = g.marks.indexOf(c); if (at >= 0) g.marks.splice(at, 1); else g.marks.push(c); haptic("tap"); persist(); renderGame(); return; }
+    var v = echo(g, c);
+    g.shots.push({ c: c, v: v });
+    var mi = g.marks.indexOf(c); if (mi >= 0) g.marks.splice(mi, 1);
+    S.sel = c;
+    if (v === 0) { sfx.hit(); haptic("hit"); } else { sfx.ping(Math.min(v, 9), blurred(g, v)); haptic("tap"); }
+    if (found(g) === g.whales.length) { g.over = true; g.won = true; }
+    else if (g.shots.length >= g.max) { g.over = true; g.won = false; }
+    if (g.over) finish(g);
+    persist(); renderGame(); sweep(c, blurred(g, v) ? g.cap : v);
+  }
+
+  function finish(g) {
+    if (g.kind === "daily") { var log = load("log", {}); if (!log[g.key]) { log[g.key] = { won: g.won, pings: g.shots.length }; save("log", log); } }
+    if (g.kind === "level") {
+      var s = starsFor(g), i = g.level;
+      g.prevStars = prog.stars[i] || 0;
+      if (s > g.prevStars) prog.stars[i] = s;
+      if (g.won && (!prog.best[i] || g.shots.length < prog.best[i])) prog.best[i] = g.shots.length;
+    }
+    setTimeout(function () { if (g.won) { sfx.win(); haptic("win"); } else sfx.lose(); }, 350);
+    maybeAskReview(g);
+    setTimeout(function () { if (S.game === g && S.screen === "game") result(); }, 900);
+  }
+
+  function shareText(g) {
+    var line = g.shots.map(function (p) { return p.v === 0 ? "■" : "□"; }).join("");
+    var head = g.kind === "daily" ? "Sounding No. " + dayNo(T) + " · " + dayLabel(T) : "Sounding practice";
+    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line + "\n" + STORE_URL;
+  }
+  // 1.3: one gentle rating prompt after a good win, only in the app, after a few wins, at most once a month.
+  // iOS itself caps it at three a year and may show nothing.
+  function maybeAskReview(g) {
+    if (!store.native || !g.won) return;
+    var good = g.kind === "level" ? starsFor(g) === 3 : g.shots.length <= 8;
+    var r = load("review", { wins: 0, last: 0 });
+    r.wins++; save("review", r);
+    if (!good || r.wins < 3 || Date.now() - r.last < 30 * 86400000) return;
+    r.last = Date.now(); save("review", r);
+    setTimeout(function () { storeCall("review").catch(function () {}); }, 1800);
+  }
+  function verdict(g) {
+    if (!g.won) return "The pod got away";
+    if (g.kind === "level") return ["", "Pod found", "Under par", "Perfect sounding"][starsFor(g)];
+    var n = g.shots.length;
+    return n <= 6 ? "Perfect sounding" : n <= 8 ? "Sharp ears" : n <= 10 ? "Pod found" : "Found on the last ping";
+  }
+  function btn(label, cls, fn) { var b = el("button", "sg-btn " + (cls || "")); b.textContent = label; b.addEventListener("click", fn); return b; }
+  function result() {
+    var g = S.game, acts = $("rActs"); acts.innerHTML = "";
+    $("rTitle").textContent = verdict(g); $("rShare").hidden = true; $("rStars").hidden = true;
+    if (g.kind === "level") {
+      var L = LEVELS[g.level], s = starsFor(g), last = g.level === playable() - 1, chEnd = L.li === 3;
+      $("rEyebrow").textContent = g.won && last ? "Campaign complete" : g.won && chEnd ? "Chapter " + (L.ch + 1) + " complete" : "Level " + (L.ch + 1) + "-" + (L.li + 1) + " · " + L.name;
+      $("rStars").hidden = false; $("rStars").innerHTML = stars(s);
+      $("rText").textContent = g.won
+        ? "Found in " + g.shots.length + " of " + L.pings + " pings. Par is " + L.par + ", perfect is " + L.perfect + "." + (s > g.prevStars && g.prevStars ? " New best." : "") + (s < 3 ? " Each try is a new chart." : "")
+        : "Found " + found(g) + " of " + g.whales.length + ". Each try is a new chart, so have another go.";
+      if (g.won && last && !hasPack()) acts.appendChild(btn("See Deep Waters", "sg-btn--signal", function () { show("campaign"); }));
+      if (g.won && !last) acts.appendChild(btn("Next: " + LEVELS[g.level + 1].name, "sg-btn--signal", function () { startLevel(g.level + 1); }));
+      acts.appendChild(btn(g.won ? (s < 3 ? "Try for " + (s + 1) + " stars" : "Play again") : "Try again", g.won ? "sg-btn--quiet" : "sg-btn--signal", function () { startLevel(g.level); }));
+      acts.appendChild(btn("Campaign map", "sg-btn--quiet", function () { show("campaign"); }));
+    } else {
+      $("rEyebrow").textContent = g.kind === "daily" ? "Today's chart · " + dayLabel(T) : "Practice chart";
+      $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." : "Found " + found(g) + " of " + g.whales.length + ".";
+      $("rShare").hidden = false; $("rShare").textContent = shareText(g);
+      if (DEMO) acts.appendChild(btn("Get Sounding for iPhone", "sg-btn--signal", openStore));
+      acts.appendChild(btn(navigator.share ? "Share result" : "Copy result", DEMO ? "sg-btn--quiet" : "sg-btn--signal", copyResult));
+      if (!hasPack() && g.kind === "daily") acts.appendChild(btn("More charts: Deep Waters", "sg-btn--quiet", function () { show("campaign"); }));
+      acts.appendChild(btn(g.kind === "daily" ? "Play a practice chart" : "New practice chart", "sg-btn--quiet", playPractice));
+      acts.appendChild(btn("Home", "sg-btn--quiet", function () { show("home"); }));
+    }
+    openSheet("result");
+  }
+  function copyResult() {
+    var text = shareText(S.game);
+    function fallback() { var r = document.createRange(); r.selectNodeContents($("rShare")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Result selected. Copy it from the menu."); }
+    function copy() { try { navigator.clipboard.writeText(text).then(function () { toast("Result copied"); }, fallback); } catch (e) { fallback(); } }
+    if (navigator.share) { navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); return; }
+    copy();
+  }
+  function playPractice() { S.practice = newPractice(); S.game = S.practice; S.sel = null; persist(); show("game"); }
+  function playDaily() { S.game = S.daily; S.sel = null; show("game"); if (S.daily.over) result(); }
+
+  /* ---------- settings ---------- */
+  function renderSettings() {
+    $("optSound").checked = prefs.sound; $("optVol").value = prefs.vol; $("optVol").disabled = !prefs.sound;
+    $("optEcho").checked = prefs.echo; $("optEcho").disabled = !prefs.sound; $("optHaptic").checked = prefs.haptic;
+    $("btnReset").textContent = "Reset"; $("resetNote").textContent = totalStars() ? totalStars() + " stars so far" : "No stars yet";
+  }
+  $("optSound").addEventListener("change", function () { prefs.sound = this.checked; persist(); renderSettings(); if (prefs.sound) sfx.ping(3); });
+  $("optVol").addEventListener("input", function () { prefs.vol = +this.value; if (master) master.gain.value = Math.pow(prefs.vol / 100, 1.6) * 0.9; });
+  $("optVol").addEventListener("change", function () { persist(); sfx.ping(3); });
+  $("optEcho").addEventListener("change", function () { prefs.echo = this.checked; persist(); sfx.ping(4); });
+  $("optHaptic").addEventListener("change", function () { prefs.haptic = this.checked; persist(); haptic("hit"); });
+  $("btnReset").addEventListener("click", function () {
+    if (this.textContent !== "Tap again") { this.textContent = "Tap again"; this.className = "sg-btn sg-btn--danger sg-btn--small"; $("resetNote").textContent = "This clears every star"; return; }
+    prog = { stars: {}, best: {} }; S.level = null; persist(); this.className = "sg-btn sg-btn--quiet sg-btn--small"; renderSettings(); toast("Campaign reset");
+    if (S.screen === "home") renderHome();
+  });
+
+  /* ---------- wiring ---------- */
+  board.addEventListener("click", function (e) { var t = e.target.closest(".cell"); if (t) tap(+t.dataset.i); });
+  board.addEventListener("keydown", function (e) {
+    var t = e.target.closest(".cell"); if (!t) return;
+    var n = S.game.n, i = +t.dataset.i, d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
+    if (d === undefined) return;
+    var to = i + d; if ((d === -1 && i % n === 0) || (d === 1 && i % n === n - 1) || to < 0 || to >= n * n) return;
+    e.preventDefault(); cells[to].focus();
+  });
+  $("goDaily").addEventListener("click", playDaily);
+  $("goCampaign").addEventListener("click", function () { if (DEMO) openStore(); else show("campaign"); });
+  $("goPractice").addEventListener("click", function () { if (!S.practice || S.practice.over) S.practice = newPractice(); S.game = S.practice; S.sel = null; persist(); show("game"); });
+  document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show(S.screen === "game" && S.game.kind === "level" ? "campaign" : "home"); }); });
+  document.querySelectorAll("[data-open]").forEach(function (b) { b.addEventListener("click", function () { openSheet(b.dataset.open); }); });
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeSheet); });
+  $("scrim").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+  $("toolPing").addEventListener("click", function () { S.tool = "ping"; renderGame(); });
+  $("toolMark").addEventListener("click", function () { S.tool = "mark"; S.sel = null; renderGame(); });
+  $("btnResult").addEventListener("click", result);
+  $("btnRetry2").addEventListener("click", function () { var g = S.game; if (g.kind === "level") startLevel(g.level); else playPractice(); });
+  // Unlock audio on the first touch (iOS needs a gesture).
+  document.addEventListener("pointerdown", function once() { audio(); document.removeEventListener("pointerdown", once); }, { passive: true });
+
+  function start(data) {
+    data = data || {};
+    var d = revive(data.daily || load("game:" + KEY, null), "daily");
+    S.daily = d && d.key === KEY ? d : newDaily();
+    S.practice = revive(data.practice || load("practice", null), "practice");
+    S.level = revive(data.level || load("level", null), "level");
+    var scr = data.screen || "home";
+    if (scr === "game") {
+      S.game = data.mode === "practice" && S.practice ? S.practice : data.mode === "level" && S.level ? S.level : S.daily;
+      show("game");
+    } else show(scr === "campaign" ? "campaign" : "home");
+  }
+  if (hot && hot.snapshot) hot.snapshot(function () { return { daily: S.daily, practice: S.practice, level: S.level, screen: S.screen, mode: S.game && S.game.kind }; });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+  window.__sounding = { dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show };
+})();
+</script>
+
+</body>
+</html>
