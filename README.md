@@ -2,7 +2,7 @@
 
 A daily sonar puzzle for iPhone. Three whales hide on a 7 × 7 sea chart. Each ping tells you how many steps it is to the nearest one. Find the pod in 11 pings.
 
-- Play the free web demo: https://rawgabbits.github.io/sounding/play/
+- Play free in your browser: https://rawgabbits.github.io/sounding/play/
 - Get the app: https://apps.apple.com/app/id6841010481
 - Press kit: https://rawgabbits.github.io/sounding/press/
 
