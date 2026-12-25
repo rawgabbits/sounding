@@ -1,11 +1,10 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<meta name="description" content="Find three whales on a 7 x 7 sea chart in 11 pings. A new chart every day. Free web demo of the iPhone game.">
+<meta name="description" content="Find three whales on a 7 x 7 sea chart in 11 pings. 24 charts and a new one every day. Free, in your browser.">
 <meta property="og:title" content="Sounding: a daily sonar puzzle">
 <meta property="og:description" content="Find three whales in 11 pings. A new chart every day.">
 <meta property="og:image" content="icon.png">
-<meta name="apple-itunes-app" content="app-id=6841010481">
 <script>window.SOUNDING_DEMO = true;</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -14,314 +13,204 @@
 <meta name="description" content="Find the pod. A daily sonar puzzle.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Signal tokens. Generated from tokens.json. Dark is the default theme; set data-theme="light" on <html> for light. */
-:root, [data-theme="dark"] {
-  --ground: #0c0e13;
-  --surface: #15181f;
-  --surface-2: #1f232c;
-  --line: #2b303b;
-  --ink: #f2f4f7;
-  --ink-muted: #9aa2b1;
-  --on-ink: #0c0e13;
-  --signal: #2e50ff;
-  --on-signal: #ffffff;
-  --signal-ink: #8297ff;
-  --good: #3dd68c;
-  --warn: #ffb547;
-  --bad: #ff6b6b;
-  --on-bad: #0c0e13;
-  --focus: var(--signal-ink);
-  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
-  color-scheme: dark;
-}
-[data-theme="light"] {
-  --ground: #ffffff;
-  --surface: #f3f4f6;
-  --surface-2: #e7e9ee;
-  --line: #dcdfe5;
-  --ink: #0e1116;
-  --ink-muted: #5d6472;
-  --on-ink: #ffffff;
-  --signal: #1d44f5;
-  --on-signal: #ffffff;
-  --signal-ink: #1d44f5;
-  --good: #167a45;
-  --warn: #9a5200;
-  --bad: #c62828;
-  --on-bad: #ffffff;
-  --focus: var(--signal-ink);
-  --shadow-overlay: 0 16px 40px -12px rgba(14, 17, 22, 0.28);
-  color-scheme: light;
-}
+/* Sounding's own look: living water. The sea is drawn in WebGL behind everything (see "the sea" below);
+   the interface floats on it as white sailcloth, painted buoys and foam. Nothing here comes from Signal. */
 :root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --radius-none: 0;
-  --radius-round: 9999px;
-  --rule-heavy: 4px;
-  --rule: 2px;
-  --hairline: 1px;
-  --dur-fast: 120ms;
-  --dur-base: 200ms;
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
-  --tap: 44px;
-  --icon: 20px;
-  --measure: 65ch;
-  --font-display: Archivo, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ink: #06304a; --ink-muted: #4a6b7d; --sail: #ffffff; --sail-2: #e8f3f6; --line: #cfe1e8;
+  --buoy: #ff4b2b; --buoy-deep: #d92f12; --sun: #ffc928; --on-buoy: #ffffff; --bad: #c4204a;
+  --deep: #0553a6; --mid: #1484d6; --shallow: #5cc8f5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --r: 22px; --tap: 44px; --dur: 220ms; --spring: cubic-bezier(.3, 1.6, .5, 1); --out: cubic-bezier(.2, 0, 0, 1);
+  --font: "Bricolage Grotesque", ui-rounded, system-ui, -apple-system, sans-serif;
+  --lift: 0 2px 0 rgba(3, 40, 66, .12), 0 10px 24px -8px rgba(3, 40, 66, .45);
 }
-.display-xl { font-family: var(--font-display); font-size: 56px; line-height: 0.92; font-weight: 850; letter-spacing: -0.01em; }
-.display { font-family: var(--font-display); font-size: 36px; line-height: 0.95; font-weight: 800; }
-.number { font-family: var(--font-display); font-size: 44px; line-height: 1; font-weight: 800; }
-.heading { font-family: var(--font-display); font-size: 22px; line-height: 1.1; font-weight: 750; }
-.title { font-family: var(--font-body); font-size: 16px; line-height: 1.4; font-weight: 600; }
-.body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; font-weight: 400; }
-.small { font-family: var(--font-body); font-size: 13px; line-height: 1.4; font-weight: 400; }
-.label { font-family: var(--font-body); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; }
-.mono { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 400; }
-/* Signal components. Plain CSS, no framework. Classes start with sg-. Load after tokens.css. */
-
-/* Base */
-body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-.display-xl, .display { font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
-.number, .heading { font-stretch: 80%; }
-.number { font-variant-numeric: tabular-nums; }
-.label { text-transform: uppercase; }
-:where(a) { color: var(--signal-ink); text-underline-offset: 3px; }
-:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: var(--rule) solid var(--focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-/* Button: ink is the default, signal is the one thing that needs him, quiet is everything else. */
-.sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 18px; border: 0; border-radius: var(--radius-none); background: var(--ink); color: var(--on-ink); font: 700 14px/1 var(--font-body); cursor: pointer; text-decoration: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.sg-btn:hover { opacity: .86; }
-.sg-btn:active { transform: translateY(1px); }
-.sg-btn:disabled { opacity: .4; cursor: not-allowed; }
-.sg-btn--signal { background: var(--signal); color: var(--on-signal); }
-.sg-btn--quiet { background: var(--surface-2); color: var(--ink); }
-.sg-btn--danger { background: var(--bad); color: var(--on-bad); }
-.sg-btn--small { min-height: 32px; padding: 0 12px; font-size: 13px; }
-.sg-btn svg { width: 18px; height: 18px; }
-
-/* Pill: a state, in words. */
-.sg-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: var(--radius-none); background: var(--surface-2); color: var(--ink-muted); font: 700 11px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.sg-pill--signal { background: var(--signal); color: var(--on-signal); }
-.sg-pill--good, .sg-pill--warn, .sg-pill--bad { background: transparent; border: var(--hairline) solid currentColor; padding: 2px 6px; }
-.sg-pill--good { color: var(--good); } .sg-pill--warn { color: var(--warn); } .sg-pill--bad { color: var(--bad); }
-.sg-dot { width: 8px; height: 8px; border-radius: var(--radius-round); background: currentColor; flex: none; }
-
-/* Stats: big numbers under a heavy rule. */
-.sg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); border-top: var(--rule-heavy) solid var(--ink); }
-.sg-stat { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-3) 0; min-width: 0; }
-.sg-stat + .sg-stat { padding-left: var(--space-4); border-left: var(--hairline) solid var(--line); }
-.sg-stat__n { font: 800 44px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
-.sg-stat__n--signal { color: var(--signal-ink); }
-.sg-stat__l { font-size: 13px; color: var(--ink-muted); }
-
-/* Panel: a block with a heavy top rule. No border box, no shadow, no radius. */
-.sg-panel { background: var(--surface); border-top: var(--rule-heavy) solid var(--ink); padding: var(--space-4); display: grid; gap: var(--space-3); min-width: 0; }
-.sg-panel--flat { background: transparent; padding-inline: 0; }
-.sg-panel__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-.sg-panel__title { font: 750 22px/1.1 var(--font-display); font-stretch: 80%; margin: 0; }
-.sg-eyebrow { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
-
-/* List and task rows */
-.sg-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.sg-row { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: var(--hairline) solid var(--line); min-height: var(--tap); }
-.sg-row:first-child { border-top: 0; }
-.sg-row__body { display: grid; gap: 2px; min-width: 0; }
-.sg-row__title { font: 600 16px/1.4 var(--font-body); }
-.sg-row__meta { font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
-.sg-row--done .sg-row__title { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-
-/* Checkbox: square, signal when ticked. Use on a real input. */
-.sg-check { appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 20px; height: 20px; border: var(--rule) solid var(--ink); border-radius: var(--radius-none); background: transparent; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
-.sg-check:checked { background: var(--signal); border-color: var(--signal); }
-.sg-check:checked::after { content: ""; width: 10px; height: 6px; border: solid var(--on-signal); border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
-
-/* Field: label above, underline input. */
-.sg-field { display: grid; gap: 6px; }
-.sg-field__label { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
-.sg-input { min-height: var(--tap); padding: 10px 12px; border: 0; border-bottom: var(--rule) solid var(--ink-muted); border-radius: var(--radius-none); background: var(--surface); color: var(--ink); font: 400 15px/1.4 var(--font-body); width: 100%; box-sizing: border-box; }
-.sg-input::placeholder { color: var(--ink-muted); }
-.sg-input:focus { outline: none; border-bottom-color: var(--signal-ink); }
-.sg-field__hint { font-size: 13px; color: var(--ink-muted); }
-.sg-field--error .sg-input { border-bottom-color: var(--bad); }
-.sg-field--error .sg-field__hint { color: var(--bad); }
-
-/* Tabs: labels with a signal bar under the live one. */
-.sg-tabs { display: flex; gap: var(--space-5); border-bottom: var(--hairline) solid var(--line); overflow-x: auto; }
-.sg-tab { appearance: none; background: none; border: 0; padding: var(--space-3) 0; min-height: var(--tap); color: var(--ink-muted); font: 700 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 calc(-1 * var(--rule)) 0 transparent; transition: color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); white-space: nowrap; }
-.sg-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--signal); }
-
-/* Progress */
-.sg-progress { height: 8px; background: var(--surface-2); position: relative; overflow: hidden; }
-.sg-progress > span { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
-.sg-progress--good > span { background: var(--good); }
-
-/* Screen header */
-.sg-header { display: grid; gap: var(--space-2); }
-.sg-header__meta { display: flex; justify-content: space-between; gap: var(--space-3); font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
-.sg-header__title { margin: 0; font: 850 56px/.92 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
-
-/* Toast: says what just happened, in the past tense. */
-.sg-toast { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--ink); color: var(--on-ink); font: 600 14px/1.3 var(--font-body); box-shadow: var(--shadow-overlay); }
-.sg-toast .sg-btn { min-height: 28px; padding: 0 10px; background: transparent; color: inherit; text-decoration: underline; }
-
-/* Empty state: say what goes here and how to add the first one. */
-.sg-empty { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-5) 0; border-top: var(--rule-heavy) solid var(--surface-2); }
-.sg-empty__title { margin: 0; font: 750 22px/1.1 var(--font-display); font-stretch: 80%; }
-.sg-empty p { margin: 0; color: var(--ink-muted); max-width: var(--measure); }
-
-/* Icons: Lucide outlines, squared off. */
-.sg-icon { width: var(--icon); height: var(--icon); stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
-
-/* Layout helpers */
-.sg-page { max-width: 960px; margin: 0 auto; padding-block: var(--space-6) var(--space-7); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: var(--space-6); }
-.sg-stack { display: grid; gap: var(--space-3); }
-.sg-cluster { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.sg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); }
-.sg-mono { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
-/* Sounding: an app, not a page. Fixed full-screen screens, nothing scrolls the page. */
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
-body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+body { background: linear-gradient(var(--deep), var(--mid) 60%, var(--shallow)); color: var(--ink); font: 500 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; }
+:where(button, a, input):focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.label { font: 700 13px/1.3 var(--font); color: var(--ink-muted); }
+
 .screen { position: fixed; inset: 0; margin: 0 auto; max-width: 520px; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px));
-  animation: in var(--dur-base) var(--ease-out); }
-@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px)); animation: in 320ms var(--out); }
+@keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .fill { flex: 1 1 auto; min-height: 0; }
 .scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
+/* Buttons */
+.sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 750 17px/1 var(--font); cursor: pointer; transition: transform 160ms var(--spring); }
+.sg-btn:active, .menu__row:active, .icon-btn:active, .tile:active { transform: scale(.95); }
+.sg-btn:disabled { opacity: .45; cursor: default; }
+.sg-btn--signal { background: var(--buoy); color: var(--on-buoy); box-shadow: inset 0 -4px 0 var(--buoy-deep); }
+.sg-btn--quiet { background: var(--sail-2); color: var(--ink); }
+.sg-btn--danger { background: var(--bad); color: #fff; }
+.sg-btn--small { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.sg-pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink); font: 700 12px/1.3 var(--font); white-space: nowrap; }
+.sg-pill--signal { background: var(--buoy); color: var(--on-buoy); }
+.sg-eyebrow { font: 700 13px/1.3 var(--font); color: var(--ink-muted); }
+.sg-icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sg-mono { font: 600 13px/1.4 var(--font); color: var(--ink-muted); }
+
 /* Top bar */
-.bar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); flex: none; }
-.bar__title { flex: 1; min-width: 0; display: grid; }
-.bar__title b { font: 750 22px/1.05 var(--font-display); font-stretch: 80%; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar__title span { font: 700 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icon-btn { width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; border: 0; padding: 0; background: var(--surface); color: var(--ink); cursor: pointer; border-radius: 0; }
-.icon-btn:active { background: var(--surface-2); }
-.bar__end { font: 700 13px/1 var(--font-body); color: var(--ink-muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bar { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; flex: none; color: #fff; }
+.bar__title { flex: 1; min-width: 0; display: grid; text-shadow: 0 1px 6px rgba(3, 40, 66, .45); }
+.bar__title b { font: 800 25px/1.05 var(--font); font-stretch: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar__title span { font: 650 13px/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border: 0; padding: 0; background: var(--sail); color: var(--ink); cursor: pointer; border-radius: 50%; box-shadow: var(--lift); transition: transform 160ms var(--spring); }
+.bar__end { font: 750 14px/1 var(--font); color: var(--ink); background: var(--sail); border-radius: 999px; padding: 10px 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; box-shadow: var(--lift); }
 
 /* Home */
-.home__head { display: grid; gap: var(--space-2); padding-top: var(--space-5); flex: none; }
-.home__title { margin: 0; font: 850 clamp(60px, 19vw, 96px)/.88 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: -.01em; }
-.rings { display: grid; place-items: center; }
-.rings svg { width: min(100%, 300px); max-height: 100%; height: auto; }
-.rings circle, .rings rect { fill: none; stroke: var(--line); stroke-width: 2; }
-.rings .dot { fill: var(--ink); stroke: none; }
-.menu { display: grid; border-top: var(--rule-heavy) solid var(--ink); flex: none; }
-.menu__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; min-height: 68px; border: 0; border-bottom: var(--hairline) solid var(--line); background: none; text-align: left; cursor: pointer; }
-.menu__row:active { background: var(--surface); }
-.menu__name { display: block; font: 800 30px/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; }
-.menu__meta { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
-.menu__end { display: flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); font: 700 13px/1 var(--font-body); }
-.home__foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; flex: none; }
-.home__log { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); flex: none; text-align: center; }
+.home__head { padding-top: 18px; flex: none; text-align: center; color: #fff; }
+.home__title { margin: 0; font: 800 clamp(64px, 21vw, 104px)/.84 var(--font); font-stretch: 75%; letter-spacing: -.035em; text-shadow: 0 3px 0 rgba(3, 40, 66, .22), 0 10px 30px rgba(3, 40, 66, .35); }
+.home__title i { font-style: normal; display: inline-block; animation: bob 3.6s ease-in-out infinite; animation-delay: calc(var(--k) * -.31s); }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-6px) rotate(1.4deg); } }
+.home__head .sg-eyebrow { color: #fff; font-size: 16px; display: block; margin-top: 14px; text-shadow: 0 1px 6px rgba(3, 40, 66, .5); }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; }
+.menu__row { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 112px; border: 0; border-radius: var(--r); background: var(--sail); text-align: left; cursor: pointer; box-shadow: var(--lift); transition: transform 160ms var(--spring); }
+.menu__row:first-child { grid-column: 1 / -1; flex-direction: row; align-items: center; background: var(--buoy); color: #fff; box-shadow: inset 0 -6px 0 var(--buoy-deep), var(--lift); min-height: 92px; }
+.menu__name { display: block; font: 800 25px/1 var(--font); font-stretch: 82%; }
+.menu__row:first-child .menu__name { font-size: 34px; }
+.menu__meta { display: block; margin-top: 5px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink-muted); }
+.menu__row:first-child .menu__meta { color: #fff; font-size: 14px; }
+.menu__end { display: flex; align-items: center; gap: 6px; font: 750 14px/1 var(--font); }
+.menu__row:first-child .sg-pill--signal { background: #fff; color: #b3240b; }
+.home__foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; }
+.home__foot .sg-btn { background: rgba(255, 255, 255, .88); min-height: 46px; font-size: 15px; }
+.season { display: grid; gap: 8px; flex: none; background: var(--sail); border-radius: 18px; padding: 10px 14px; box-shadow: var(--lift); }
+.season__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.3; }
+.season__top b { font-weight: 800; }
+.season__top span { color: var(--ink-muted); }
+.season__days { display: flex; gap: 3px; }
+.season__days i { flex: 1; height: 10px; border-radius: 5px; background: var(--line); }
+.season__days i.won { background: var(--buoy); }
+.season__days i.lost { background: var(--ink-muted); }
+.season__days i.now { box-shadow: 0 0 0 2px var(--ink); }
+.home__log { margin: 0; font: 650 13px/1.35 var(--font); color: #fff; text-shadow: 0 1px 5px rgba(3, 40, 66, .7); flex: none; text-align: center; }
 
-/* Stars: a star shape in signal ink when earned. */
-.stars { display: inline-flex; gap: 2px; }
-.stars svg { width: 14px; height: 14px; fill: var(--line); }
-.stars svg.on { fill: var(--signal-ink); }
-.stars--big svg { width: 34px; height: 34px; }
+.stars { display: inline-flex; gap: 1px; }
+.stars svg { width: 15px; height: 15px; fill: var(--line); }
+.stars svg.on { fill: #f0a800; }
+.stars--big { justify-content: center; gap: 6px; }
+.stars--big .stars { gap: 8px; }
+.stars--big svg { width: 54px; height: 54px; }
+.stars--big svg.on { animation: pop 520ms var(--spring) backwards; }
+.stars--big svg:nth-child(2) { animation-delay: 160ms !important; } .stars--big svg:nth-child(3) { animation-delay: 320ms !important; }
+@keyframes pop { from { transform: scale(0) rotate(-50deg); } }
 
-/* Campaign */
-.pack { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border: var(--hairline) solid var(--signal); }
-.pack--owned { border-color: var(--line); padding: var(--space-3) var(--space-4); }
-.pack__title { font: 750 22px/1.1 var(--font-display); font-stretch: 80%; text-transform: uppercase; }
-.pack__text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
-.pack__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
-.chapters { display: grid; gap: var(--space-4); align-content: start; padding-bottom: var(--space-2); }
-.chapter { display: grid; gap: var(--space-2); }
-.chapter__head { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
-.chapter__no { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); flex: none; }
-.chapter__name { font: 750 20px/1.1 var(--font-display); font-stretch: 80%; text-transform: uppercase; flex: none; }
-.chapter__desc { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; border-top: var(--rule) solid var(--ink); padding-top: 2px; }
-.tile { display: grid; align-content: space-between; justify-items: start; gap: 6px; min-height: 58px; padding: 8px; border: 0; border-radius: 0; background: var(--surface); text-align: left; cursor: pointer; }
-.tile b { font: 800 20px/1 var(--font-display); font-stretch: 80%; }
-.tile--done { background: var(--surface-2); }
-.tile--next { background: var(--signal); color: var(--on-signal); }
-.tile--next .stars svg { fill: rgba(255,255,255,.35); }
-.tile:disabled { cursor: default; color: var(--ink-muted); opacity: .55; }
-.tile .sg-icon { width: 14px; height: 14px; }
+/* Campaign: twelve waters, each chapter painted in its own */
+.chapters { display: grid; gap: 10px; align-content: start; margin: 0 -16px; padding: 2px 16px 12px; }
+.chapter { display: grid; gap: 9px; border-radius: var(--r); padding: 12px 14px 13px; color: #fff; background: linear-gradient(115deg, var(--c1), var(--c2) 58%, var(--c3) 125%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .32), var(--lift); }
+.chapter__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; min-width: 0; text-shadow: 0 1px 4px rgba(0, 20, 40, .5); }
+.chapter__no { font: 800 21px/1 var(--font); font-stretch: 80%; opacity: .8; flex: none; }
+.chapter__name { font: 800 23px/1.05 var(--font); font-stretch: 82%; flex: none; }
+.chapter__desc { flex-basis: 100%; font-size: 13px; font-weight: 600; line-height: 1.3; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 58px; padding: 6px; border: 0; border-radius: 17px; background: var(--sail); color: var(--ink); cursor: pointer; transition: transform 160ms var(--spring); }
+.tile b { font: 800 20px/1 var(--font); font-stretch: 85%; }
+.tile--next { background: var(--buoy); color: #fff; box-shadow: inset 0 -5px 0 var(--buoy-deep), 0 0 0 3px #fff; animation: bob 2.6s ease-in-out infinite; }
+.tile--next .stars svg { fill: rgba(255, 255, 255, .5); }
+.tile:disabled { cursor: default; color: #fff; background: rgba(0, 25, 50, .3); }
+.tile .sg-icon { width: 15px; height: 15px; }
+.pack { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); background: var(--sun); color: var(--ink); box-shadow: var(--lift); }
+.pack .sg-eyebrow { color: var(--ink); }
+.pack--owned { background: var(--sail); }
+.pack__title { font: 800 26px/1.05 var(--font); font-stretch: 82%; }
+.pack__text { margin: 0; font-size: 13px; font-weight: 550; line-height: 1.4; }
+.pack__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pack .sg-btn { min-height: 46px; padding: 0 16px; font-size: 16px; }
 
 /* Game */
-.hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--rule-heavy) solid var(--ink); flex: none; }
-.hud__s { display: grid; gap: 2px; padding: 8px 8px 0 0; min-width: 0; }
-.hud__s + .hud__s { padding-left: 12px; border-left: var(--hairline) solid var(--line); }
-.hud__n { font: 800 34px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
-.hud__n--signal { color: var(--signal-ink); }
-.hud__l { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; flex: none; min-height: 21px; }
-.charges { display: flex; gap: 3px; flex: none; }
-.charges i { flex: 1; height: 6px; background: var(--surface-2); transition: background var(--dur-base) var(--ease-out); }
-.charges i.on { background: var(--signal); }
+.hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--sail); border-radius: 20px 20px 0 0; padding: 10px 8px 6px; flex: none; text-align: center; margin-bottom: calc(-1 * var(--space-3)); }
+.hud__s { display: grid; gap: 1px; min-width: 0; }
+.hud__n { font: 800 33px/1 var(--font); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.hud__n--signal { color: #cf2f12; }
+.hud__l { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charges { display: flex; justify-content: center; gap: 4px; flex: none; background: var(--sail); border-radius: 0 0 20px 20px; padding: 4px 14px 11px; box-shadow: var(--lift); }
+.charges i { flex: 0 1 14px; aspect-ratio: 1; border-radius: 50%; background: var(--line); transform: scale(.55); transition: transform 380ms var(--spring), background 200ms; }
+.charges i.on { background: linear-gradient(var(--buoy) 38%, #fff 38% 62%, var(--buoy) 62%); transform: none; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; min-height: 24px; }
 .stage { display: grid; place-items: center; }
 .chart { display: grid; gap: 4px; }
-.axis { display: grid; font: 400 10px/1 var(--font-mono); color: var(--ink-muted); }
-.axis--y { align-items: center; justify-items: start; }
-.axis--x { grid-column: 2; justify-items: center; align-items: end; }
-.board { box-sizing: border-box; display: grid; gap: 2px; border-top: var(--rule-heavy) solid var(--ink); padding-top: 2px; }
-.cell { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; background: var(--surface); color: var(--ink); font: 800 calc(var(--cs, 40px) * .5)/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-.cell small { font-size: .6em; margin-left: 1px; vertical-align: .45em; }
+.axis { display: grid; font: 750 12px/1 var(--font); color: #fff; text-shadow: 0 1px 4px rgba(3, 40, 66, .8); }
+.axis--y { align-items: center; justify-items: center; }
+.axis--x { grid-column: 2; justify-items: center; align-items: center; }
+.board { box-sizing: border-box; display: grid; gap: 2px; padding-top: 6px; position: relative; }
+.cell { position: relative; border: 0; padding: 0; margin: 0; border-radius: 28%; background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .34); color: #fff; font: 800 calc(var(--cs, 40px) * .5)/1 var(--font); font-stretch: 86%; display: grid; place-items: center; cursor: pointer; transition: background 200ms, box-shadow 200ms; }
+.cell:not(:disabled):active { background: rgba(255, 255, 255, .4); }
 .cell:disabled { cursor: default; }
-.cell--pinged { background: var(--surface-2); }
-.cell--sel { box-shadow: inset 0 0 0 var(--rule) var(--ink); }
-.cell--ring { box-shadow: inset 0 0 0 var(--rule) var(--signal-ink); }
-.cell--sweep { background: var(--surface-2); }
-.cell--marked::after { content: ""; width: 30%; height: var(--rule); background: var(--ink-muted); }
-.cell--whale { background: var(--signal); color: var(--on-signal); }
-.cell--missed { box-shadow: inset 0 0 0 var(--rule) var(--bad); color: var(--bad); }
-.cell--rock { background: repeating-linear-gradient(135deg, var(--surface-2) 0 3px, var(--ground) 3px 7px); cursor: default; }
-.cell svg { width: 58%; height: 58%; fill: currentColor; }
-.status { margin: 0; min-height: 42px; font: 600 15px/1.4 var(--font-body); flex: none; }
-.status .k { color: var(--signal-ink); }
-.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; flex: none; }
-.tool { min-height: 48px; border: 0; border-radius: 0; background: var(--surface); color: var(--ink-muted); font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-.tool[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-.tools .sg-btn { min-height: 48px; }
+.cell--sweep { background: rgba(255, 255, 255, .34); }
+.cell--rock, .cell--whale { background: none; box-shadow: none; }
+.cell--pinged { background: none; box-shadow: none; }
+/* A painted buoy carries each echo. Near is hot, far is cool, and the number says it too. */
+.buoy { width: 84%; height: 84%; border-radius: 50%; display: grid; place-items: center; grid-auto-flow: column; color: var(--bi, #fff); background: var(--b); box-shadow: inset 0 0 0 calc(var(--cs) * .065) #fff, inset 0 calc(var(--cs) * -.12) calc(var(--cs) * .1) rgba(0, 20, 50, .28), 0 3px 7px rgba(0, 30, 60, .5); animation: float 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.buoy small { font-size: .6em; }
+.cell--new .buoy { animation: drop 620ms var(--spring) backwards, float 3.2s ease-in-out 620ms infinite; }
+@keyframes float { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
+@keyframes drop { from { transform: translateY(-70px) scale(1.5); opacity: 0; } }
+.cell--sel .buoy { outline: 3px solid #fff; outline-offset: 2px; }
+.cell--ring { background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 2.5px #fff; }
+.cell--ring.cell--pinged { background: none; }
+.cell--marked::after { content: ""; width: 26%; height: 26%; border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 2px 4px rgba(0, 30, 60, .4); }
+.cell--missed { box-shadow: inset 0 0 0 3px var(--sun); background: none; }
+.spray { position: absolute; inset: 0; pointer-events: none; }
+.spray i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff; animation: spray 900ms var(--out) forwards; }
+@keyframes spray { from { transform: translate(0, 0) scale(.6); opacity: 1; } 60% { opacity: .95; } to { transform: translate(var(--x), var(--y)) scale(.1); opacity: 0; } }
+.status { margin: 0; min-height: 44px; box-sizing: border-box; display: block; padding: 11px 16px; text-align: center; border-radius: 18px; background: var(--sail); font: 650 15px/1.4 var(--font); flex: none; box-shadow: var(--lift); }
+.status .k { color: #cf2f12; font-weight: 800; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex: none; background: var(--sail); border-radius: 999px; padding: 4px; box-shadow: var(--lift); }
+.tool { min-height: 48px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 750 16px/1 var(--font); cursor: pointer; transition: background 200ms; }
+.tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.board--gone .cell { opacity: .25; transition: opacity 700ms; }
+#game { animation-name: fade; }
 
 /* Sheets */
-.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 30; animation: fade var(--dur-base) var(--ease-out); }
+.scrim { position: fixed; inset: 0; background: rgba(2, 34, 58, .42); z-index: 30; animation: fade 220ms; }
 @keyframes fade { from { opacity: 0; } }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; max-height: 88%; box-sizing: border-box; z-index: 31; background: var(--surface); border-top: var(--rule-heavy) solid var(--ink); box-shadow: var(--shadow-overlay);
-  padding: var(--space-5) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, env(safe-area-inset-left, 0px));
-  display: grid; gap: var(--space-4); align-content: start; overflow-y: auto; overscroll-behavior: contain; animation: up var(--dur-base) var(--ease-out); }
-@keyframes up { from { transform: translateY(24px); opacity: 0; } }
-.sheet h2 { margin: 0; font: 800 38px/.95 var(--font-display); font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
-.sheet p { margin: 0; color: var(--ink-muted); }
-.sheet ol, .sheet ul { margin: 0; padding-left: 20px; display: grid; gap: var(--space-2); }
-.sheet pre { margin: 0; padding: var(--space-3); background: var(--surface-2); font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; }
-.sheet .acts { display: grid; gap: 2px; }
-.sheet .acts .sg-btn { min-height: 50px; width: 100%; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hairline) solid var(--line); }
-.facts div { display: grid; gap: 2px; padding: 10px 8px 0 0; }
-.facts b { font: 800 28px/1 var(--font-display); font-stretch: 80%; }
-.facts span { font-size: 12px; color: var(--ink-muted); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; max-height: 88%; box-sizing: border-box; z-index: 31; background: var(--sail); border-radius: 30px 30px 0 0;
+  padding: 24px max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(20px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 14px; align-content: start; overflow-y: auto; overscroll-behavior: contain; animation: up 420ms cubic-bezier(.2, 1.15, .4, 1); }
+@keyframes up { from { transform: translateY(70%); } }
+.sheet h2 { margin: 0; font: 800 42px/.95 var(--font); font-stretch: 78%; letter-spacing: -.02em; text-wrap: balance; }
+.sheet p { margin: 0; color: var(--ink-muted); font-size: 16px; }
+.sheet ol, .sheet ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.sheet pre { margin: 0; padding: 14px; border-radius: 16px; background: var(--sail-2); font: 600 14px/1.5 var(--font); white-space: pre-wrap; }
+.sheet .acts { display: grid; gap: 8px; }
+.sheet .acts .sg-btn { min-height: 54px; width: 100%; }
+#sheet-result { text-align: center; }
+#sheet-result pre { text-align: left; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.facts div { display: grid; gap: 2px; padding: 12px 6px; text-align: center; background: var(--sail-2); border-radius: 16px; }
+.facts b { font: 800 27px/1 var(--font); font-stretch: 82%; }
+.facts span { font-size: 13px; color: var(--ink-muted); }
 .targets { display: grid; gap: 6px; }
-.targets div { display: flex; align-items: center; gap: var(--space-3); font-size: 14px; }
-.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 52px; border-top: var(--hairline) solid var(--line); }
-.set b { font: 600 16px/1.3 var(--font-body); display: block; }
+.targets div { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; border-top: 1.5px solid var(--line); }
+.set b { font: 700 17px/1.3 var(--font); display: block; }
 .set small { color: var(--ink-muted); font-size: 13px; }
-.switch { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; margin: 0; background: var(--surface-2); border: var(--rule) solid var(--line); position: relative; cursor: pointer; border-radius: 0; }
-.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--ink-muted); transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast); }
-.switch:checked { background: var(--signal); border-color: var(--signal); }
-.switch:checked::after { transform: translateX(22px); background: var(--on-signal); }
-.range { -webkit-appearance: none; appearance: none; width: 150px; height: 30px; background: transparent; margin: 0; }
-.range::-webkit-slider-runnable-track { height: 6px; background: var(--surface-2); }
-.range::-moz-range-track { height: 6px; background: var(--surface-2); }
-.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; background: var(--ink); border: 0; border-radius: 0; }
-.range::-moz-range-thumb { width: 22px; height: 22px; background: var(--ink); border: 0; border-radius: 0; }
+.switch { appearance: none; -webkit-appearance: none; width: 56px; height: 34px; margin: 0; background: var(--line); border: 0; position: relative; cursor: pointer; border-radius: 999px; transition: background 200ms; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(3, 40, 66, .35); transition: transform 260ms var(--spring); }
+.switch:checked { background: var(--buoy); }
+.switch:checked::after { transform: translateX(22px); }
+.range { width: 150px; height: 30px; margin: 0; accent-color: var(--buoy); }
 .range:disabled { opacity: .4; }
 .toast-wrap { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; justify-content: center; pointer-events: none; z-index: 40; }
-.sg-toast { transition: opacity var(--dur-base) var(--ease-out); }
-@media (max-height: 700px) { .home__head { padding-top: 0; } .menu__row { min-height: 58px; } .hud__n { font-size: 28px; } .status { min-height: 38px; font-size: 14px; } }
+.sg-toast { padding: 13px 20px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 15px/1.3 var(--font); transition: opacity 200ms; }
+@media (max-height: 700px) { .home__head { padding-top: 0; } .home__title { font-size: 66px; } .menu__row { min-height: 92px; padding: 11px 14px; } .menu__row:first-child { min-height: 78px; } .hud__n { font-size: 27px; } .status { font-size: 14px; padding: 9px 12px; min-height: 38px; } .screen { gap: 8px; } .hud { margin-bottom: -8px; } .chapter { padding: 9px 12px 10px; gap: 7px; } .tile { min-height: 50px; } .pack { padding: 11px 14px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* Game sites show a wide frame, as small as 800 x 450: the chart on the left at full height, everything else beside it. */
+@media (min-width: 640px) and (orientation: landscape) {
+  .portal .screen { max-width: max(920px, 160vh); }
+  .portal .sheet { max-width: 560px; max-height: 96%; }
+  .portal #game { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; column-gap: var(--space-5); }
+  .portal #game > * { grid-column: 2; }
+  .portal #game > .stage { grid-column: 1; grid-row: 1 / -1; }
+  .portal #game > .status { align-self: center; font-size: 17px; }
+  .portal .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal .home__title { font-size: 72px; }
+}
+.portal .hud__l, .portal .axis, .portal .home__log { font-size: 12px; }
 
 body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 /* The app screens add their own safe-area padding. */
@@ -329,14 +218,18 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 </head>
 <body>
 
+<canvas id="sea" aria-hidden="true"></canvas>
+
 <!-- Home -->
 <section class="screen" id="home" aria-label="Home">
   <header class="home__head">
-    <span class="sg-eyebrow">A sonar puzzle</span>
-    <h1 class="home__title">Sounding</h1>
+    <h1 class="home__title" id="homeTitle">Sounding</h1>
+    <span class="sg-eyebrow">Find the whales by their echo</span>
   </header>
-  <div class="rings fill" aria-hidden="true">
-    <svg viewBox="0 0 300 300"><rect x="105" y="105" width="90" height="90" transform="rotate(45 150 150)"/><rect x="70" y="70" width="160" height="160" transform="rotate(45 150 150)"/><rect x="38" y="38" width="224" height="224" transform="rotate(45 150 150)"/><rect class="dot" x="140" y="140" width="20" height="20"/></svg>
+  <div class="fill" aria-hidden="true"></div>
+  <div class="season" id="season" hidden>
+    <div class="season__top"><b id="seasonTitle"></b><span id="seasonText"></span></div>
+    <div class="season__days" id="seasonDays" aria-hidden="true"></div>
   </div>
   <nav class="menu" aria-label="Play">
     <button class="menu__row" id="goDaily"><span><span class="menu__name">Daily chart</span><span class="menu__meta" id="dailyMeta"></span></span><span class="menu__end" id="dailyEnd"></span></button>
@@ -430,13 +323,13 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   <ol>
     <li>Whales are hiding on the chart. Tap a square to send a ping.</li>
     <li>The number that comes back is how many steps it is to the nearest whale, across and up or down, never diagonally. A 0 means you hit one.</li>
-    <li>The blue outline shows every square that distance away. Tap any number to see its outline again.</li>
+    <li>The bright squares are all that distance away. Tap any buoy to light them up again.</li>
     <li>Whales are always at least three steps apart. Use Mark clear for squares you have ruled out.</li>
     <li>Find them all before your pings run out.</li>
   </ol>
   <span class="sg-eyebrow">In the campaign</span>
   <ul>
-    <li><b>Reefs.</b> Striped squares are rock. No whale hides there and you cannot ping them.</li>
+    <li><b>Reefs.</b> No whale hides in rock and you cannot ping it.</li>
     <li><b>Calves.</b> A calf swims right beside its mother, touching her square. Find one and the other is next to it.</li>
     <li><b>Murky water.</b> Far echoes blur. A 3+ means the nearest whale is three or more steps away. In sea fog, a 2+.</li>
     <li><b>Stars.</b> One for finding them all, two for par, three for a perfect sounding. Every chart is new each try.</li>
@@ -449,11 +342,148 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 <script>
 (function () {
   "use strict";
+  /* ---------- the sea ---------- */
+  // One WebGL canvas behind every screen: moving light on water, ripples that bend it, rocks with foam, whales that swim.
+  // Without WebGL the page keeps its painted gradient and the game plays the same.
+  var WATERS = [ // deep, mid, shallow for each chapter, in order
+    ["#0a8fa8","#22c3c9","#a5f0dc"],["#0553a6","#1484d6","#5cc8f5"],["#007c91","#12b5b0","#8df0c8"],["#1b5fc2","#4b97ee","#a9dcff"],
+    ["#46612a","#78933c","#c0cb74"],["#06245c","#0c4295","#2f7fd6"],["#0b5a3c","#1e8c57","#8cd07a"],["#6f8d9e","#9bb6c2","#dce8ec"],
+    ["#0e4fa8","#0fa0c8","#7fe3e0"],["#7a4fb5","#d9789b","#ffc7a8"],["#08122f","#14305f","#2be0d0"],["#1a0828","#4a1450","#ff5e7a"]];
+  var DAWN = ["#5b6fc0","#e58aa0","#ffd3a3"], DUSK = ["#4a2f86","#c9527c","#ffb36b"], MOON = ["#0a2350","#16509a","#63b7ff"];
+  // The home screen and the daily chart sit in the water of the hour it is.
+  function hourWater() { var h = new Date().getHours(); return h >= 5 && h < 9 ? DAWN : h >= 9 && h < 17 ? WATERS[1] : h >= 17 && h < 21 ? DUSK : MOON; }
+  var Sea = (function () {
+    var MAXR = 6, MAXW = 13;
+    var cv = document.getElementById("sea"), gl = null, U = {}, pal = null, want = null, fx = [0, 0], wantFx = [0, 0];
+    var ripples = [], pod = [], board = { x: 0, y: 0, s: 1, n: 0 }, rockTex, last = 0, clock = 0, scale = 1, slow = 0;
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }
+    var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+    var FS = [
+      "precision highp float;",
+      "uniform vec2 res;uniform float t,dpr;uniform vec3 deep,mid,shal;uniform vec4 rip[" + MAXR + "];uniform vec4 wh[" + MAXW + "];uniform vec4 ws[" + MAXW + "];uniform vec4 bd;uniform vec2 fx;uniform sampler2D rock,whale;",
+      "vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}",
+      "float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h2(i).x,b=h2(i+vec2(1,0)).x,c=h2(i+vec2(0,1)).x,d=h2(i+vec2(1,1)).x;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}",
+      // Light through ripples: the gap between the two nearest moving points makes the bright net you see on a sea bed.
+      "float net(vec2 p,float s){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=h2(i+g);o=.5+.42*sin(s+6.283*o);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}",
+      "void main(){",
+      " vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;vec2 R=res/dpr;vec2 off=vec2(0.);float crest=0.;",
+      " for(int k=0;k<" + MAXR + ";k++){vec4 r=rip[k];if(r.w<=0.)continue;vec2 d=p-r.xy;float l=mix(abs(d.x)+abs(d.y),length(d),.45);float front=r.z;float w=l-front;float amp=r.w;",
+      "  float e=exp(-w*w/260.);float s=sin(w*.22)*e*amp;off+=normalize(d+.001)*s*9.;crest+=max(0.,s)*.85+exp(-w*w/28.)*amp*.55;float tr=exp(-abs(w+26.)/14.)*amp;crest+=tr*.12;}",
+      " vec2 q=p+off;float big=n1(q*.0065+vec2(t*.05,-t*.035))*.65+n1(q*.015-vec2(t*.05,0.))*.35;",
+      " float dep=clamp(p.y/R.y*.62+big*.62-.12,0.,1.);",
+      " vec3 c=mix(deep,mid,smoothstep(0.,.55,dep));c=mix(c,shal,smoothstep(.52,1.12,dep)*.75);",
+      " vec2 w1=q+16.*vec2(n1(q*.024+t*.25),n1(q*.024-t*.22+9.))+5.*vec2(n1(q*.08-t*.3),n1(q*.08+t*.3+5.));",
+      " float c1=net(w1*.021+vec2(t*.05,t*.03),t*.75),c2=net(w1*.034-vec2(t*.04,-t*.05)+4.,t*.95+2.);",
+      " float light=pow(1.-smoothstep(0.,.46,c1),2.6)*.75+pow(1.-smoothstep(0.,.42,c2),2.6)*.42;light*=.3+1.15*smoothstep(.25,.8,n1(q*.011+vec2(-t*.06,t*.04)));",
+      " vec3 glow=mix(shal,vec3(1.),.35);",
+      // whales below the surface
+      " vec3 over=vec3(0.);float oa=0.,foamW=0.;",
+      " for(int k=0;k<" + MAXW + ";k++){vec4 w=wh[k];if(w.w<=0.)continue;vec4 s=ws[k];vec2 d=(p-w.xy);if(dot(d,d)>w.w*w.w*.62)continue;d+=off*.5;float ca=cos(w.z),sa=sin(w.z);vec2 u=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y)/w.w;",
+      "  float tail=clamp(.35-u.x,0.,1.);u.y+=sin(u.x*4.5+t*2.4+s.z)*.055*tail*tail*2.;",
+      "  u+=(1.-s.x)*.02*vec2(sin(p.y*.09+t*2.),cos(p.x*.09+t*1.7));vec2 tx=vec2(u.x+.5,u.y*2.+.5);if(tx.x<0.||tx.x>1.||tx.y<0.||tx.y>1.)continue;vec4 m=texture2D(whale,tx);",
+      "  vec3 sh=deep*.42;c=mix(c,sh,m.a*(1.-s.x)*.62*s.y);light*=1.-m.a*.55*s.y;",
+      "  over=mix(over,m.rgb,m.a*s.x*s.y);oa=max(oa,m.a*s.x*s.y);",
+      "  float hal=texture2D(whale,vec2((tx.x-.5)*.88+.5,(tx.y-.5)*.8+.5)).a;foamW=max(foamW,hal*(1.-m.a)*s.x*s.y*(.45+.55*n1(p*.16+t*.7)));}",
+      " c+=glow*light*(.26+.2*dep)*(1.-fx.y*.75);",
+      " c=mix(c,over+glow*light*.1,oa);c=mix(c,vec3(1.),clamp(foamW*.95,0.,.95));",
+      // rocks
+      " if(bd.w>0.){vec2 g=(p-bd.xy)/bd.z;if(g.x>-.6&&g.y>-.6&&g.x<bd.w+.6&&g.y<bd.w+.6){vec2 z=g+.2*(vec2(n1(g*2.7),n1(g*2.7+7.))-.5);float m=texture2D(rock,(z+1.)/16.).r;",
+      "  float edge=.40;float swell=.035*sin(t*1.3+n1(g*2.)*6.);c=mix(c,mix(shal,vec3(1.,1.,.86),.25),smoothstep(.02,edge,m)*.55);",
+      "  float fo=smoothstep(edge-.13+swell,edge-.05+swell,m)*(1.-smoothstep(edge-.02,edge+.02,m));c=mix(c,vec3(1.),fo*(.55+.45*n1(g*9.+t*.5)));",
+      "  float land=smoothstep(edge-.02,edge+.02,m);float hh=n1(g*5.)*.5+n1(g*13.)*.3;vec3 sand=mix(vec3(.93,.80,.55),vec3(.55,.47,.40),smoothstep(edge+.08,edge+.42,m+hh*.32-.14));sand*=.86+.3*n1(g*21.);sand+=.12*(texture2D(rock,(z+1.+vec2(.09,.12))/16.).r<m?-1.:1.);",
+      "  c=mix(c,mix(sand,sand*deep*1.7+.03,fx.y*.8),land);}}",
+      " c+=mix(vec3(1.),shal,fx.y)*crest*(.5+fx.y*.5);",
+      " if(fx.x>0.){float f=n1(p*.008+vec2(t*.09,t*.02))*.6+n1(p*.02-vec2(t*.05,0.))*.4;c=mix(c,vec3(.93,.96,.97),smoothstep(.3,.8,f)*fx.x);}",
+      " gl_FragColor=vec4(c,1.);}"].join("\n");
+    function whaleArt() { // a humpback from above, facing right; drawn here so there is no picture to load
+      var c = document.createElement("canvas"); c.width = 512; c.height = 256; var x = c.getContext("2d"); x.translate(256, 128);
+      function shape(f) { x.beginPath(); f(); x.closePath(); x.fill(); }
+      [1, -1].forEach(function (s) { x.save(); x.scale(1, s);
+        x.fillStyle = "#e9f1f4"; shape(function () { x.moveTo(92, 30); x.bezierCurveTo(70, 62, 30, 98, -22, 112); x.bezierCurveTo(-34, 114, -30, 102, -20, 94); x.bezierCurveTo(8, 76, 30, 52, 44, 28); });
+        x.fillStyle = "#9fb4c0"; for (var i = 0; i < 6; i++) { x.beginPath(); x.arc(66 - i * 15, 60 + i * 9, 3.4, 0, 7); x.fill(); }
+        x.fillStyle = "#24485f"; shape(function () { x.moveTo(-172, 0); x.bezierCurveTo(-188, 14, -206, 44, -240, 62); x.bezierCurveTo(-250, 60, -240, 40, -232, 22); x.bezierCurveTo(-226, 10, -222, 4, -218, 0); });
+        x.restore(); });
+      var g = x.createLinearGradient(0, -52, 0, 52); g.addColorStop(0, "#1d3f56"); g.addColorStop(.5, "#3f6d86"); g.addColorStop(1, "#173448"); x.fillStyle = g;
+      shape(function () { x.moveTo(228, 0); x.bezierCurveTo(222, 32, 150, 56, 70, 52); x.bezierCurveTo(-20, 48, -100, 20, -190, 7); x.lineTo(-190, -7); x.bezierCurveTo(-100, -20, -20, -48, 70, -52); x.bezierCurveTo(150, -56, 222, -32, 228, 0); });
+      x.fillStyle = "#6f9bb0"; for (var k = 0; k < 9; k++) { x.beginPath(); x.arc(212 - k * 9, (k % 2 ? 13 : -13) - (k % 3) * 2, 3, 0, 7); x.fill(); }
+      x.strokeStyle = "#122c3d"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath(); x.moveTo(128, -6); x.lineTo(140, -2); x.moveTo(128, 6); x.lineTo(140, 2); x.stroke();
+      x.fillStyle = "#1a3a50"; shape(function () { x.moveTo(-28, -4); x.lineTo(-66, 0); x.lineTo(-28, 4); x.quadraticCurveTo(-18, 0, -28, -4); });
+      return c;
+    }
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    function tex(unit, src, filter) { var x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); });
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); }); return x; }
+    function setup() {
+      gl = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: !!window.SEA_KEEP }); if (!gl) return;
+      var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
+      ["res", "t", "dpr", "deep", "mid", "shal", "rip", "wh", "ws", "bd", "fx", "rock", "whale"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      rockTex = tex(0, null); tex(1, whaleArt()); gl.uniform1i(U.rock, 0); gl.uniform1i(U.whale, 1); rocks([], 0);
+    }
+    function rocks(list, n) {
+      board.n = list.length ? n : 0; if (!gl) return;
+      var d = new Uint8Array(16 * 16 * 4); list.forEach(function (c) { var o = ((Math.floor(c / n) + 1) * 16 + c % n + 1) * 4; d[o] = d[o + 1] = d[o + 2] = d[o + 3] = 255; });
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 16, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    }
+    function size() { var r = Math.min(window.devicePixelRatio || 1, 2) * scale; cv.width = Math.max(2, Math.round(innerWidth * r)); cv.height = Math.max(2, Math.round(innerHeight * r)); if (gl) gl.viewport(0, 0, cv.width, cv.height); }
+    function ease(a, b, k) { return a + (b - a) * k; }
+    function step(dt) {
+      clock += still ? 0 : dt;
+      var k = 1 - Math.exp(-dt * 3.2);
+      if (want) { if (!pal) pal = want.map(function (c) { return c.slice(); }); else pal.forEach(function (c, i) { for (var j = 0; j < 3; j++) c[j] = ease(c[j], want[i][j], k); }); }
+      fx = fx.map(function (v, i) { return ease(v, wantFx[i], k); });
+      ripples = ripples.filter(function (r) { r.age += dt; return r.age < r.life; });
+      pod.forEach(function (w) { w.age += dt; if (w.move) w.move(w, dt); w.up = ease(w.up, w.wantUp, 1 - Math.exp(-dt * 4)); w.alpha = ease(w.alpha, w.wantAlpha, 1 - Math.exp(-dt * 2.4)); });
+      pod = pod.filter(function (w) { return !(w.wantAlpha === 0 && w.alpha < .02); });
+    }
+    function draw() {
+      if (!gl || !pal) return;
+      var rf = new Float32Array(MAXR * 4), wf = new Float32Array(MAXW * 4), sf = new Float32Array(MAXW * 4);
+      ripples.slice(-MAXR).forEach(function (r, i) { var u = r.age / r.life; rf.set([r.x, r.y, r.max * (1 - Math.pow(1 - Math.min(1, u * 1.25), 2)), r.amp * Math.min(1, r.age * 9) * Math.pow(1 - u, .9)], i * 4); });
+      pod.slice(0, MAXW).forEach(function (w, i) { wf.set([w.x, w.y, w.a, w.size], i * 4); sf.set([w.up, w.alpha, w.seed, 0], i * 4); });
+      gl.uniform2f(U.res, cv.width, cv.height); gl.uniform1f(U.t, clock); gl.uniform1f(U.dpr, cv.width / innerWidth);
+      gl.uniform3fv(U.deep, pal[0]); gl.uniform3fv(U.mid, pal[1]); gl.uniform3fv(U.shal, pal[2]); gl.uniform2fv(U.fx, fx);
+      gl.uniform4fv(U.rip, rf); gl.uniform4fv(U.wh, wf); gl.uniform4fv(U.ws, sf); gl.uniform4f(U.bd, board.x, board.y, board.s, board.n);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function frame(now) {
+      requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+      var dt = (now - last) / 1000; if (dt < 1 / 40) return; last = now; // 30 to 40 pictures a second is plenty for water, and kinder to the battery
+      if (dt > .06 && dt < .5) { if (++slow === 20 && scale > .5) { scale *= .7; slow = 0; size(); } } else slow = Math.max(0, slow - 1);
+      step(Math.min(dt, .1)); draw();
+    }
+    try { setup(); } catch (e) { gl = null; if (window.console) console.warn("sea: " + e.message); }
+    if (!gl) cv.style.display = "none";
+    size(); window.addEventListener("resize", size); requestAnimationFrame(frame);
+    return {
+      water: function (colours, fog, night) {
+        want = colours.map(rgb); wantFx = [fog || 0, night || 0];
+        var s = document.documentElement.style; s.setProperty("--deep", colours[0]); s.setProperty("--mid", colours[1]); s.setProperty("--shallow", colours[2]);
+      },
+      ripple: function (x, y, max, amp, life) { ripples.push({ x: x, y: y, max: max, amp: amp == null ? 1 : amp, life: life || 1.5, age: 0 }); },
+      board: function (x, y, s) { board.x = x; board.y = y; board.s = s; },
+      rocks: rocks,
+      add: function (o) { var w = { x: 0, y: 0, a: 0, size: 100, up: 0, wantUp: 0, alpha: 0, wantAlpha: 1, seed: Math.random() * 6, age: 0 }; for (var k in o) w[k] = o[k]; pod.push(w); return w; },
+      pod: function () { return pod; },
+      clear: function (now) { if (now) pod = []; else pod.forEach(function (w) { w.wantAlpha = 0; }); }
+    };
+  })();
+  // A mother and calf cruise under the home screen.
+  function cruise() {
+    function path(w, dt) { w.a += Math.sin(w.age * .35 + w.k) * .16 * dt; var v = w.size * .24; w.x += Math.cos(w.a) * v * dt; w.y += Math.sin(w.a) * v * dt; if (w.x > innerWidth + w.size * .7) { w.x = -w.size * .7; w.y = innerHeight * (.34 + .12 * Math.random()) + w.dy; w.a = -.12; } }
+    var s = Math.min(330, innerWidth * .74), y = innerHeight * .42;
+    Sea.add({ x: innerWidth * .4, y: y, a: -.16, size: s, wantUp: .22, move: path, k: 0, dy: 0 });
+    Sea.add({ x: innerWidth * .16, y: y + s * .34, a: -.16, size: s * .44, wantUp: .22, move: path, k: .4, dy: s * .34 });
+  }
+
   /* ---------- content ---------- */
   var CHAPTERS = [
     ["Shallows", "Small charts to learn the echo."],
     ["Open water", "The full chart, then bigger, with fewer spare pings."],
-    ["Reefs", "Striped rock squares hold no whales and cannot be pinged."],
+    ["Reefs", "Rocks hold no whales and cannot be pinged."],
     ["Calving grounds", "A calf swims right beside its mother. Find both."],
     ["Murky water", "Far echoes blur. Big numbers show as 3+ or 4+."],
     ["The deep", "The big chart, with everything at once."],
@@ -484,13 +514,18 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     [11,"Black smoker",9,"22211",12,4,30,26,23],[11,"Trench",9,"221111",10,0,32,28,24],[11,"Hadal zone",9,"221111",6,3,35,31,27],[11,"Leviathan",9,"222111",12,3,35,31,27]
   ].map(function (a, i) { return { i: i, ch: a[0], li: i % 4, name: a[1], n: a[2], pods: a[3].split("").map(Number), reefs: a[4], cap: a[5], pings: a[6], par: a[7], perfect: a[8] }; });
 
-  var STORE_URL = "apps.apple.com/app/id6841010481";
-  // The free web demo (demo/index.html) sets SOUNDING_DEMO: daily chart and practice only; the campaign lives in the app.
+  var STORE_URL = "apps.apple.com/app/id6841010481", PLAY_URL = "rawgabbits.github.io/sounding/play/";
+  // The free browser version (demo/index.html) sets SOUNDING_DEMO: the 24 free charts, the daily and practice, with one quiet link to the app
+  // on a result and none before. Game groups such as r/WebGames want the game itself behind the link, not an advert for it.
   var DEMO = !!window.SOUNDING_DEMO;
+  // The game-site edition (portal/index.html, made by build.py) sets SOUNDING_PORTAL: the 24 free charts, no shop and no store links,
+  // because game sites such as CrazyGames refuse both.
+  var PORTAL = !!window.SOUNDING_PORTAL;
+  var FREE_ONLY = DEMO || PORTAL;   // both carry the free charts and no shop
+  if (FREE_ONLY) document.documentElement.classList.add("portal");
   function openStore() { location.href = "https://" + STORE_URL; }
   var DAILY_N = 7, DAILY_W = 3, DAILY_P = 11, SPACING = 3, EPOCH = Date.UTC(2026, 10, 30), LETTERS = "ABCDEFGHI";
   var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var FLUKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-.9 0-1.4-.6-1.4-1.6 0-2.3.5-4.4 1-6.2-1.6 1.4-4 2.2-6.4 1.8C2.5 14.6 1 12.4 1 9.6c1.6 1.2 3.4 1.5 5.1 1 1.9-.6 3.4-2 4.6-3.6.4-.5.8-.7 1.3-.7s.9.2 1.3.7c1.2 1.6 2.7 3 4.6 3.6 1.7.5 3.5.2 5.1-1 0 2.8-1.5 5-4.2 5.4-2.4.4-4.8-.4-6.4-1.8.5 1.8 1 3.9 1 6.2 0 1-.5 1.6-1.4 1.6z"/></svg>';
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3-6.3-3.9-6.3 3.9 1.7-7.3L2 9.5l7.1-.6z"/></svg>';
   var ICON = {
     back: '<svg class="sg-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -577,7 +612,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (!(C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise)) return Promise.reject(new Error("web"));
     return C.nativePromise("Store", method, args || {});
   }
-  function hasPack() { return !store.native || store.owned; }
+  function hasPack() { return !FREE_ONLY && (!store.native || store.owned); }
   function setOwned(v) { store.owned = !!v; save("pack", store.owned); if (S.screen === "campaign") renderCampaign(); else if (S.screen === "home") renderHome(); }
   (function initStore() {
     var C = window.Capacitor;
@@ -674,7 +709,15 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   function show(name) {
     S.screen = name; closeSheet();
     ["home", "campaign", "game"].forEach(function (s) { $(s).hidden = s !== name; });
+    dress(name);
     if (name === "home") renderHome(); else if (name === "campaign") renderCampaign(); else { buildBoard(); renderGame(); fit(); }
+  }
+  // Which water, fog and whales go behind a screen.
+  function dress(name) {
+    Sea.clear(true); Sea.rocks([], 0); whaleOf = {};
+    if (name === "home") { Sea.water(hourWater()); cruise(); return; }
+    var g = S.game, ch = name === "game" ? (g.kind === "level" ? LEVELS[g.level].ch : -1) : (nextLevel() >= 0 ? LEVELS[nextLevel()].ch : 1);
+    Sea.water(ch < 0 ? hourWater() : WATERS[ch], ch === 7 ? .8 : 0, ch >= 10 ? 1 : 0);
   }
   function openSheet(name) {
     closeSheet(); S.sheet = name; $("scrim").hidden = false; $("sheet-" + name).hidden = false;
@@ -682,6 +725,39 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     var f = $("sheet-" + name).querySelector(".sg-btn"); if (f) f.focus({ preventScroll: true });
   }
   function closeSheet() { if (!S.sheet) return; $("sheet-" + S.sheet).hidden = true; $("scrim").hidden = true; S.sheet = null; }
+
+  /* ---------- new year streak (1.5): the daily chart through January, every year ---------- */
+  // Read from the daily log, so nothing new is stored. key is "YYYY-MM-DD". Returns null outside 26 December to 7 February.
+  function season(key, log) {
+    var p = key.split("-").map(Number), y = p[0], m = p[1], d = p[2];
+    if (m === 12 && d >= 26) return { phase: "soon", year: y + 1, days: [], won: 0, streak: 0 };
+    if (!(m === 1 || (m === 2 && d <= 7))) return null;
+    var days = [], won = 0, streak = 0, upto = m === 1 ? d : 31;
+    for (var i = 1; i <= 31; i++) {
+      var e = log[y + "-01-" + String(i).padStart(2, "0")];
+      days.push(i > upto ? "" : e ? (e.won ? "won" : "lost") : m === 1 && i === d ? "" : "missed");
+      if (e && e.won) won++;
+    }
+    var k = upto; if (m === 1 && !days[k - 1]) k--; // today is still open
+    while (k > 0 && days[k - 1] === "won") { streak++; k--; }
+    return { phase: m === 1 ? "on" : "done", year: y, days: days, won: won, streak: streak, today: m === 1 ? d : 0 };
+  }
+  function plural(n) { return n + (n === 1 ? " day" : " days"); }
+  function renderSeason() {
+    var s = season(KEY, load("log", {})), box = $("season");
+    box.hidden = !s; if (!s) return;
+    $("seasonTitle").textContent = "New year streak";
+    $("seasonText").textContent = s.phase === "soon" ? "Starts 1 January" : s.phase === "done" ? s.won + " of 31 charts found" : s.streak ? plural(s.streak) + " in a row" : "Find today's pod to start";
+    var row = $("seasonDays"); row.innerHTML = ""; row.hidden = s.phase === "soon";
+    s.days.forEach(function (c, i) { row.appendChild(el("i", c + (i + 1 === s.today ? " now" : ""))); });
+  }
+  // One line for the result sheet after a daily win in January.
+  function seasonLine(g) {
+    if (g.kind !== "daily" || !g.won) return "";
+    var s = season(g.key, load("log", {})); if (!s || s.phase !== "on" || !s.streak) return "";
+    if (s.won === 31) return " Every January chart found.";
+    return " New year streak: " + plural(s.streak) + ".";
+  }
 
   /* ---------- home ---------- */
   function totalStars() { return Object.keys(prog.stars).reduce(function (a, k) { return a + prog.stars[k]; }, 0); }
@@ -694,24 +770,27 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     $("dailyEnd").innerHTML = d.over ? (d.won ? "Found in " + d.shots.length : "Got away") + ICON.chev : d.shots.length ? "In play" + ICON.chev : '<span class="sg-pill sg-pill--signal">New</span>' + ICON.chev;
     var nx = nextLevel();
     var all = playable() * 3;
-    $("campMeta").textContent = nx >= 0 ? "Chapter " + (LEVELS[nx].ch + 1) + " · " + CHAPTERS[LEVELS[nx].ch][0] : !hasPack() ? "Deep Waters: 24 more charts" : totalStars() >= all ? "Every star found" : "All " + playable() + " charts sounded";
+    $("campMeta").textContent = nx >= 0 ? "Chapter " + (LEVELS[nx].ch + 1) + " · " + CHAPTERS[LEVELS[nx].ch][0] : !hasPack() && !FREE_ONLY ? "Deep Waters: 24 more charts" : totalStars() >= all ? "Every star found" : "All " + playable() + " charts sounded";
     $("campEnd").innerHTML = totalStars() + " / " + all + " " + stars(1, 1) + ICON.chev;
-    if (DEMO) { $("campMeta").textContent = "24 free charts plus Deep Waters, in the iPhone app"; $("campEnd").innerHTML = "App Store" + ICON.chev; }
+    renderSeason();
     var log = load("log", {}), keys = Object.keys(log), won = keys.filter(function (k) { return log[k].won; });
     var streak = 0, k = log[KEY] ? KEY : prevKey(KEY); while (log[k] && log[k].won) { streak++; k = prevKey(k); }
     var best = won.reduce(function (m, k) { return Math.min(m, log[k].pings); }, Infinity);
-    $("homeLog").textContent = DEMO && !keys.length ? "Free web demo. Get the iPhone app for the campaign, haptics and offline play." : keys.length ? "Daily: " + keys.length + " played · " + streak + " day streak · best " + (best === Infinity ? "–" : best + " pings") : "Works offline. Your progress stays on this phone.";
+    $("homeLog").textContent = keys.length ? "Daily: " + keys.length + " played · " + streak + " day streak · best " + (best === Infinity ? "–" : best + " pings") : FREE_ONLY ? "Your progress stays in this browser." : "Works offline. Your progress stays on this phone.";
   }
 
   /* ---------- campaign map ---------- */
   function renderCampaign() {
     $("campTotal").innerHTML = totalStars() + " / " + playable() * 3 + " " + stars(1, 1);
-    $("campCount").textContent = CHAPTERS.length === 12 ? "Twelve chapters" : CHAPTERS.length + " chapters";
+    $("campCount").textContent = FREE_ONLY ? "Six chapters" : CHAPTERS.length === 12 ? "Twelve chapters" : CHAPTERS.length + " chapters";
     var box = $("chapters"); box.innerHTML = "";
     var nx = nextLevel();
+    // The offer sits right under the chapter being played, so a new player sees it. Owned or all done: above its own chapters.
+    var packAt = !hasPack() && nx >= 0 ? LEVELS[nx].ch + 1 : LEVELS[FREE].ch;
     CHAPTERS.forEach(function (c, ci) {
-      if (ci === LEVELS[FREE].ch) box.appendChild(packCard());
-      var ch = el("div", "chapter");
+      if (FREE_ONLY && ci >= LEVELS[FREE].ch) return;
+      if (ci === packAt && !FREE_ONLY) box.appendChild(packCard());
+      var ch = el("div", "chapter"); WATERS[ci].forEach(function (h, k) { ch.style.setProperty("--c" + (k + 1), ci >= 10 && k === 2 ? WATERS[ci][1] : h); });
       ch.appendChild(el("div", "chapter__head", '<span class="chapter__no">' + String(ci + 1).padStart(2, "0") + '</span><span class="chapter__name">' + c[0] + '</span><span class="chapter__desc">' + c[1] + "</span>"));
       var tiles = el("div", "tiles");
       LEVELS.filter(function (L) { return L.ch === ci; }).forEach(function (L) {
@@ -725,11 +804,12 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       ch.appendChild(tiles); box.appendChild(ch);
     });
     var cur = box.querySelector(".tile--next"); if (cur) cur.scrollIntoView({ block: "nearest" });
+    if (!hasPack() && !FREE_ONLY) box.querySelector(".pack").scrollIntoView({ block: "nearest" }); // the offer, whole, also once the free levels are done
   }
   function packCard() {
     var c = el("div", "pack" + (hasPack() ? " pack--owned" : ""));
     if (hasPack()) { c.innerHTML = '<span class="sg-eyebrow">Deep Waters</span><p class="pack__text">Six more chapters, 24 charts. ' + (store.native ? "Yours to keep." : "Open in this preview.") + "</p>"; return c; }
-    c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Six new chapters: kelp forests, sea fog, migrating pods, calving season, night watch and the abyss. One purchase, no ads, nothing collected. The daily chart stays free.</p>';
+    c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Chapters 1 to 6 are free and open as you win. The daily chart is free too. This pack adds six more chapters: kelp forests, sea fog, migrating pods, calving season, night watch and the abyss. One purchase, no ads, nothing collected.</p>';
     var acts = el("div", "pack__acts");
     var buy = btn(store.busy ? "Opening the App Store…" : store.price ? "Unlock for " + store.price : "Unlock Deep Waters", "sg-btn--signal", buyPack);
     var res = btn("Restore purchase", "sg-btn--quiet", restorePack);
@@ -753,7 +833,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (L.cap) extra.push("Murky water: echoes of " + L.cap + " or more show as " + L.cap + "+.");
     if (!extra.length) extra.push(L.li === 0 && L.ch === 0 ? "One whale on a small chart. Ping, read the number, close in." : CHAPTERS[L.ch][1]);
     $("iText").textContent = extra.join(" ");
-    $("iFacts").innerHTML = "<div><b>" + L.n + " × " + L.n + "</b><span>chart</span></div><div><b>" + w + "</b><span>whales</span></div><div><b>" + L.pings + "</b><span>pings</span></div>";
+    $("iFacts").innerHTML = "<div><b>" + L.n + " × " + L.n + "</b><span>chart</span></div><div><b>" + w + "</b><span>" + (w === 1 ? "whale" : "whales") + "</span></div><div><b>" + L.pings + "</b><span>pings</span></div>";
     var best = prog.best[i];
     $("iTargets").innerHTML = "<div>" + stars(1) + "<span>Find every whale</span></div><div>" + stars(2) + "<span>In " + L.par + " pings or fewer</span></div><div>" + stars(3) + "<span>In " + L.perfect + " or fewer</span></div>" + (best ? '<div><span class="sg-mono">Your best: ' + best + " pings</span></div>" : "");
     openSheet("intro");
@@ -766,6 +846,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     var n = g.n; board.innerHTML = ""; cells = [];
     board.style.gridTemplateColumns = "repeat(" + n + ", minmax(0, 1fr))";
     board.setAttribute("aria-label", n + " by " + n + " sea chart");
+    board.classList.remove("board--gone");
     for (var i = 0; i < n * n; i++) { var b = el("button", "cell"); b.type = "button"; b.dataset.i = i; b.setAttribute("role", "gridcell"); board.appendChild(b); cells.push(b); }
     $("axisY").innerHTML = ""; $("axisX").innerHTML = "";
     for (var k = 0; k < n; k++) { $("axisY").appendChild(el("span", "", String(k + 1))); $("axisX").appendChild(el("span", "", LETTERS[k])); }
@@ -786,8 +867,40 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     $("axisY").style.gridTemplateRows = "6px repeat(" + n + ", " + cs + "px)"; $("axisY").style.rowGap = "2px";
     if (!$("axisY").firstChild || $("axisY").firstChild.className !== "pad") $("axisY").insertBefore(el("span", "pad"), $("axisY").firstChild);
     $("axisX").style.gridTemplateColumns = "repeat(" + n + ", " + cs + "px)"; $("axisX").style.columnGap = "2px";
+    var r = board.getBoundingClientRect(); sea = { x: r.left, y: r.top + 6, s: cs + 2 };
+    Sea.board(sea.x, sea.y, sea.s); Sea.rocks(S.game.rocks, n); surface(true);
   }
   if (window.ResizeObserver) new ResizeObserver(fit).observe($("stage")); else window.addEventListener("resize", fit);
+
+  // Whales the player has found lie at the surface on their square. fresh: the board was laid out again, so place them anew.
+  var sea = { x: 0, y: 0, s: 40 }, whaleOf = {};
+  function spot(c) { var n = S.game.n; return { x: sea.x + (c % n + .5) * sea.s - 1, y: sea.y + (Math.floor(c / n) + .5) * sea.s - 1 }; }
+  function surface(fresh) {
+    var g = S.game; if (g.gone) return;
+    if (fresh) { Sea.clear(true); whaleOf = {}; }
+    g.whales.forEach(function (c) {
+      var p = shotAt(g, c); if (!(p && p.v === 0) && !g.over) return;
+      if (whaleOf[c]) return;
+      var at = spot(c), hit = p && p.v === 0;
+      whaleOf[c] = Sea.add({ x: at.x, y: at.y, a: -.5 + (c * 7 % 11) * .1 + (c % 2 ? Math.PI : 0), size: sea.s * 1.95, up: fresh && hit ? 1 : 0, alpha: fresh ? 1 : 0, wantUp: hit ? 1 : 0 });
+    });
+  }
+  function spray(c) {
+    var e = cells[c], s = el("span", "spray"), R = sea.s;
+    for (var k = 0; k < 16; k++) { var a = k / 16 * 6.283, d = R * (.7 + (k * 5 % 7) * .11), i = el("i"); i.style.setProperty("--x", Math.cos(a) * d + "px"); i.style.setProperty("--y", Math.sin(a) * d - R * .25 + "px"); i.style.animationDelay = (k % 4) * 40 + 120 + "ms"; s.appendChild(i); }
+    e.appendChild(s); setTimeout(function () { s.remove(); }, 1400);
+  }
+  // The pod is found: they turn together and swim off the chart.
+  function swimOff(g) {
+    if (S.game !== g || S.screen !== "game") return;
+    g.gone = true; $("board").classList.add("board--gone");
+    Sea.pod().forEach(function (w, k) {
+      w.wantUp = .8; w.v = 0;
+      w.move = function (w, dt) { var aim = -.75 + k * .04, d = Math.atan2(Math.sin(aim - w.a), Math.cos(aim - w.a)); w.a += d * Math.min(1, dt * 3); w.v = Math.min(sea.s * 6, w.v + sea.s * 4.5 * dt); w.x += Math.cos(w.a) * w.v * dt; w.y += Math.sin(w.a) * w.v * dt; };
+    });
+  }
+  var HEAT = ["", "#e5301b", "#d95a00", "#ffc928", "#1d8f4f", "#0b7f92", "#2463d6", "#4d3fc4", "#4d3fc4", "#4d3fc4"];
+  function buoy(g, c, v) { var far = blurred(g, v), k = far ? "#4a6b7d" : HEAT[Math.min(v, 9)]; return '<span class="buoy" style="--b:' + k + ";--bi:" + (k === HEAT[3] ? "#06304a" : "#fff") + ";--d:-" + (c * 37 % 32) / 10 + 's"><span>' + (far ? g.cap + "<small>+</small>" : v) + "</span></span>"; }
 
   function renderGame() {
     var g = S.game, n = g.n, L = g.kind === "level" ? LEVELS[g.level] : null;
@@ -807,23 +920,25 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 
     var sel = S.sel != null ? shotAt(g, S.sel) : null;
     cells.forEach(function (e, c) {
-      var p = shotAt(g, c), cls = "cell", label = coord(c, n), rock = g.rocks.indexOf(c) >= 0;
-      if (rock) { cls += " cell--rock"; e.innerHTML = ""; label += ", reef"; }
-      else if (p && p.v === 0) { cls += " cell--whale"; e.innerHTML = FLUKE; label += ", whale found"; }
-      else if (p) { cls += " cell--pinged"; e.innerHTML = blurred(g, p.v) ? "<span>" + g.cap + "<small>+</small></span>" : p.v; label += blurred(g, p.v) ? ", " + g.cap + " or more steps" : ", " + p.v + " steps to nearest whale"; }
-      else if (g.over && g.whales.indexOf(c) >= 0) { cls += " cell--missed"; e.innerHTML = FLUKE; label += ", whale you missed"; }
-      else { e.innerHTML = ""; if (g.marks.indexOf(c) >= 0) { cls += " cell--marked"; label += ", marked clear"; } else label += ", unknown"; }
+      var p = shotAt(g, c), cls = "cell", label = coord(c, n), rock = g.rocks.indexOf(c) >= 0, html;
+      if (rock) { cls += " cell--rock"; html = ""; label += ", reef"; }
+      else if (p && p.v === 0) { cls += " cell--whale"; html = ""; label += ", whale found"; }
+      else if (p) { cls += " cell--pinged" + (c === S.fresh ? " cell--new" : ""); html = buoy(g, c, p.v); label += blurred(g, p.v) ? ", " + g.cap + " or more steps" : ", " + p.v + " steps to nearest whale"; }
+      else if (g.over && g.whales.indexOf(c) >= 0) { cls += " cell--missed"; html = ""; label += ", whale you missed"; }
+      else { html = ""; if (g.marks.indexOf(c) >= 0) { cls += " cell--marked"; label += ", marked clear"; } else label += ", unknown"; }
       if (sel && sel.v > 0 && !rock) { if (c === sel.c) cls += " cell--sel"; else if (!blurred(g, sel.v) && dist(c, sel.c, n) === sel.v && !(p && p.v === 0)) cls += " cell--ring"; }
+      if (e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } // leave a floating buoy alone, so it never restarts
       e.className = cls; e.setAttribute("aria-label", label);
       e.disabled = rock || (g.over && !p);
     });
 
+    surface(false);
     var st = $("status"), rem = g.whales.length - f;
     if (g.over) st.textContent = g.won ? "Pod found in " + g.shots.length + " pings." : "Out of pings. The pod got away.";
     else if (!g.shots.length) st.textContent = S.tool === "mark" ? "Tap squares you have ruled out." : "Tap any square to send your first ping.";
     else if (sel && sel.v === 0) st.textContent = "Whale at " + coord(sel.c, n) + ". " + (rem ? rem + " still out there." : "") + (L && L.pods.indexOf(2) >= 0 ? " Calves stay touching." : "");
     else if (sel && blurred(g, sel.v)) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": murky. The nearest whale is "); var b = el("span", "k"); b.textContent = g.cap + " or more"; st.append(b, " steps away."); }
-    else if (sel) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": nearest whale is "); var k2 = el("span", "k"); k2.textContent = sel.v + (sel.v === 1 ? " step" : " steps"); st.append(k2, " away, on the blue outline."); }
+    else if (sel) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": nearest whale is "); var k2 = el("span", "k"); k2.textContent = sel.v + (sel.v === 1 ? " step" : " steps"); st.append(k2, " away, on a bright square."); }
     else st.textContent = S.tool === "mark" ? "Tap squares you have ruled out. Tap again to clear." : "Tap a square to ping it.";
 
     $("toolPing").setAttribute("aria-pressed", S.tool === "ping");
@@ -852,7 +967,10 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     var v = echo(g, c);
     g.shots.push({ c: c, v: v });
     var mi = g.marks.indexOf(c); if (mi >= 0) g.marks.splice(mi, 1);
-    S.sel = c;
+    S.sel = c; S.fresh = c;
+    var at = spot(c), reach = blurred(g, v) ? g.cap : v;
+    if (v === 0) { Sea.ripple(at.x, at.y, sea.s * 5, 1.5, 2.1); setTimeout(function () { Sea.ripple(at.x, at.y, sea.s * 3, .9, 1.6); }, 220); spray(c); }
+    else Sea.ripple(at.x, at.y, sea.s * (reach + .6), 1.1, .9 + reach * .16);
     if (v === 0) { sfx.hit(); haptic("hit"); } else { sfx.ping(Math.min(v, 9), blurred(g, v)); haptic("tap"); }
     if (found(g) === g.whales.length) { g.over = true; g.won = true; }
     else if (g.shots.length >= g.max) { g.over = true; g.won = false; }
@@ -870,13 +988,14 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     }
     setTimeout(function () { if (g.won) { sfx.win(); haptic("win"); } else sfx.lose(); }, 350);
     maybeAskReview(g);
-    setTimeout(function () { if (S.game === g && S.screen === "game") result(); }, 900);
+    if (g.won) setTimeout(function () { swimOff(g); }, 750);
+    setTimeout(function () { if (S.game === g && S.screen === "game") result(); }, g.won ? 2300 : 1500);
   }
 
   function shareText(g) {
     var line = g.shots.map(function (p) { return p.v === 0 ? "■" : "□"; }).join("");
     var head = g.kind === "daily" ? "Sounding No. " + dayNo(T) + " · " + dayLabel(T) : "Sounding practice";
-    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line + "\n" + STORE_URL;
+    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line + (PORTAL ? "" : "\n" + (DEMO ? PLAY_URL : STORE_URL));
   }
   // 1.3: one gentle rating prompt after a good win, only in the app, after a few wins, at most once a month.
   // iOS itself caps it at three a year and may show nothing.
@@ -906,19 +1025,20 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       $("rText").textContent = g.won
         ? "Found in " + g.shots.length + " of " + L.pings + " pings. Par is " + L.par + ", perfect is " + L.perfect + "." + (s > g.prevStars && g.prevStars ? " New best." : "") + (s < 3 ? " Each try is a new chart." : "")
         : "Found " + found(g) + " of " + g.whales.length + ". Each try is a new chart, so have another go.";
-      if (g.won && last && !hasPack()) acts.appendChild(btn("See Deep Waters", "sg-btn--signal", function () { show("campaign"); }));
+      if (g.won && last && !hasPack() && !FREE_ONLY) acts.appendChild(btn("See Deep Waters", "sg-btn--signal", function () { show("campaign"); }));
       if (g.won && !last) acts.appendChild(btn("Next: " + LEVELS[g.level + 1].name, "sg-btn--signal", function () { startLevel(g.level + 1); }));
       acts.appendChild(btn(g.won ? (s < 3 ? "Try for " + (s + 1) + " stars" : "Play again") : "Try again", g.won ? "sg-btn--quiet" : "sg-btn--signal", function () { startLevel(g.level); }));
       acts.appendChild(btn("Campaign map", "sg-btn--quiet", function () { show("campaign"); }));
+      if (DEMO && g.won && last) acts.appendChild(btn("24 harder charts, in the iPhone app", "sg-btn--quiet", openStore));
     } else {
       $("rEyebrow").textContent = g.kind === "daily" ? "Today's chart · " + dayLabel(T) : "Practice chart";
-      $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." : "Found " + found(g) + " of " + g.whales.length + ".";
+      $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." + seasonLine(g) : "Found " + found(g) + " of " + g.whales.length + ".";
       $("rShare").hidden = false; $("rShare").textContent = shareText(g);
-      if (DEMO) acts.appendChild(btn("Get Sounding for iPhone", "sg-btn--signal", openStore));
-      acts.appendChild(btn(navigator.share ? "Share result" : "Copy result", DEMO ? "sg-btn--quiet" : "sg-btn--signal", copyResult));
-      if (!hasPack() && g.kind === "daily") acts.appendChild(btn("More charts: Deep Waters", "sg-btn--quiet", function () { show("campaign"); }));
+      acts.appendChild(btn(navigator.share ? "Share result" : "Copy result", "sg-btn--signal", copyResult));
+      if (!hasPack() && !FREE_ONLY && g.kind === "daily") acts.appendChild(btn("More charts: Deep Waters", "sg-btn--quiet", function () { show("campaign"); }));
       acts.appendChild(btn(g.kind === "daily" ? "Play a practice chart" : "New practice chart", "sg-btn--quiet", playPractice));
       acts.appendChild(btn("Home", "sg-btn--quiet", function () { show("home"); }));
+      if (DEMO) acts.appendChild(btn("Get the iPhone app", "sg-btn--quiet", openStore));
     }
     openSheet("result");
   }
@@ -950,6 +1070,9 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   });
 
   /* ---------- wiring ---------- */
+  $("homeTitle").innerHTML = "Sounding".split("").map(function (c, k) { return '<i style="--k:' + k + '">' + c + "</i>"; }).join(""); $("homeTitle").setAttribute("aria-label", "Sounding");
+  // Touch open water anywhere and it answers.
+  document.addEventListener("pointerdown", function (e) { if (!S.sheet && !e.target.closest("button, .hud, .status, .tools")) Sea.ripple(e.clientX, e.clientY, 130, .8, 1.3); }, { passive: true });
   board.addEventListener("click", function (e) { var t = e.target.closest(".cell"); if (t) tap(+t.dataset.i); });
   board.addEventListener("keydown", function (e) {
     var t = e.target.closest(".cell"); if (!t) return;
@@ -959,7 +1082,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     e.preventDefault(); cells[to].focus();
   });
   $("goDaily").addEventListener("click", playDaily);
-  $("goCampaign").addEventListener("click", function () { if (DEMO) openStore(); else show("campaign"); });
+  $("goCampaign").addEventListener("click", function () { show("campaign"); });
   $("goPractice").addEventListener("click", function () { if (!S.practice || S.practice.over) S.practice = newPractice(); S.game = S.practice; S.sel = null; persist(); show("game"); });
   document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show(S.screen === "game" && S.game.kind === "level" ? "campaign" : "home"); }); });
   document.querySelectorAll("[data-open]").forEach(function (b) { b.addEventListener("click", function () { openSheet(b.dataset.open); }); });
@@ -983,12 +1106,13 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (scr === "game") {
       S.game = data.mode === "practice" && S.practice ? S.practice : data.mode === "level" && S.level ? S.level : S.daily;
       show("game");
-    } else show(scr === "campaign" ? "campaign" : "home");
+    } else if (FREE_ONLY && !totalStars() && !S.daily.shots.length) startLevel(0); // browser players want a new player in a game at once
+    else show(scr === "campaign" ? "campaign" : "home");
   }
   if (hot && hot.snapshot) hot.snapshot(function () { return { daily: S.daily, practice: S.practice, level: S.level, screen: S.screen, mode: S.game && S.game.kind }; });
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
-  window.__sounding = { dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show };
+  window.__sounding = { season: season, dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show };
 })();
 </script>
 
