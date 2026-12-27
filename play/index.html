@@ -995,7 +995,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   function shareText(g) {
     var line = g.shots.map(function (p) { return p.v === 0 ? "■" : "□"; }).join("");
     var head = g.kind === "daily" ? "Sounding No. " + dayNo(T) + " · " + dayLabel(T) : "Sounding practice";
-    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line + (PORTAL ? "" : "\n" + (DEMO ? PLAY_URL : STORE_URL));
+    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line + (PORTAL ? "" : "\n" + (DEMO ? PLAY_URL + (g.kind === "daily" ? "?daily" : "") : STORE_URL));
   }
   // 1.3: one gentle rating prompt after a good win, only in the app, after a few wins, at most once a month.
   // iOS itself caps it at three a year and may show nothing.
@@ -1106,6 +1106,9 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (scr === "game") {
       S.game = data.mode === "practice" && S.practice ? S.practice : data.mode === "level" && S.level ? S.level : S.daily;
       show("game");
+    } else if (DEMO && /[?&]daily\b/.test(location.search)) { // a shared result, or a list of daily puzzles: today's chart, with the rules first for a new player
+      playDaily();
+      if (!totalStars() && !S.daily.shots.length && !Object.keys(load("log", {})).length) openSheet("help");
     } else if (FREE_ONLY && !totalStars() && !S.daily.shots.length) startLevel(0); // browser players want a new player in a game at once
     else show(scr === "campaign" ? "campaign" : "home");
   }
