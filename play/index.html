@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; }
 .label { font: 700 13px/1.3 var(--font); color: var(--ink-muted); }
 
 .screen { position: fixed; inset: 0; margin: 0 auto; max-width: 520px; display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px)); animation: in 320ms var(--out); }
+  padding: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px) max(16px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px) max(16px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))); animation: in 320ms var(--out); }
 @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .fill { flex: 1 1 auto; min-height: 0; }
 .scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; }
 .scrim { position: fixed; inset: 0; background: rgba(2, 34, 58, .42); z-index: 30; animation: fade 220ms; }
 @keyframes fade { from { opacity: 0; } }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; max-height: 88%; box-sizing: border-box; z-index: 31; background: var(--sail); border-radius: 30px 30px 0 0;
-  padding: 24px max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(20px, env(safe-area-inset-left, 0px));
+  padding: 24px max(20px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 18px) max(20px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
   display: grid; gap: 14px; align-content: start; overflow-y: auto; overscroll-behavior: contain; animation: up 420ms cubic-bezier(.2, 1.15, .4, 1); }
 @keyframes up { from { transform: translateY(70%); } }
 .sheet h2 { margin: 0; font: 800 42px/.95 var(--font); font-stretch: 78%; letter-spacing: -.02em; text-wrap: balance; }
@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
 .switch:checked::after { transform: translateX(22px); }
 .range { width: 150px; height: 30px; margin: 0; accent-color: var(--buoy); }
 .range:disabled { opacity: .4; }
-.toast-wrap { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; justify-content: center; pointer-events: none; z-index: 40; }
+.toast-wrap { position: fixed; left: 0; right: 0; top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px); display: flex; justify-content: center; pointer-events: none; z-index: 40; }
 .sg-toast { padding: 13px 20px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 15px/1.3 var(--font); transition: opacity 200ms; }
 @media (max-height: 700px) { .home__head { padding-top: 0; } .home__title { font-size: 66px; } .menu__row { min-height: 92px; padding: 11px 14px; } .menu__row:first-child { min-height: 78px; } .hud__n { font-size: 27px; } .status { font-size: 14px; padding: 9px 12px; min-height: 38px; } .screen { gap: 8px; } .hud { margin-bottom: -8px; } .chapter { padding: 9px 12px 10px; gap: 7px; } .tile { min-height: 50px; } .pack { padding: 11px 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -295,7 +295,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   <p id="iText"></p>
   <div class="facts" id="iFacts"></div>
   <div class="targets" id="iTargets"></div>
-  <div class="acts"><button class="sg-btn sg-btn--signal" data-close>Start</button></div>
+  <div class="acts"><button class="sg-btn sg-btn--signal" id="iStart" data-close>Start</button><button class="sg-btn sg-btn--quiet" id="iNew" hidden>New chart</button></div>
 </section>
 
 <section class="sheet" id="sheet-result" role="dialog" aria-labelledby="rTitle" hidden>
@@ -325,6 +325,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     <li>Whales are hiding on the chart. Tap a square to send a ping.</li>
     <li>The number that comes back is how many steps it is to the nearest whale, across and up or down, never diagonally. A 0 means you hit one.</li>
     <li>The bright squares are all that distance away. Tap any buoy to light them up again.</li>
+    <li>A whale you have found still answers. When the nearest one is a whale you know, the game says so.</li>
     <li>Whales are always at least three steps apart. Use Mark clear for squares you have ruled out.</li>
     <li>Find them all before your pings run out.</li>
   </ol>
@@ -475,6 +476,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   // A mother and calf cruise under the home screen.
   function cruise() {
     function path(w, dt) { w.a += Math.sin(w.age * .35 + w.k) * .16 * dt; var v = w.size * .24; w.x += Math.cos(w.a) * v * dt; w.y += Math.sin(w.a) * v * dt; if (w.x > innerWidth + w.size * .7) { w.x = -w.size * .7; w.y = innerHeight * (.34 + .12 * Math.random()) + w.dy; w.a = -.12; } }
+    // A phone can start the page before it knows its size. Whales made then would be too small to see, so wait for it.
+    if (!innerWidth) { addEventListener("resize", function late() { if (!innerWidth) return; removeEventListener("resize", late); if (S.screen === "home" && !Sea.pod().length) cruise(); }); return; }
     var s = Math.min(330, innerWidth * .74), y = innerHeight * .42;
     Sea.add({ x: innerWidth * .4, y: y, a: -.16, size: s, wantUp: .22, move: path, k: 0, dy: 0 });
     Sea.add({ x: innerWidth * .16, y: y + s * .34, a: -.16, size: s * .44, wantUp: .22, move: path, k: .4, dy: s * .34 });
@@ -515,7 +518,10 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     [11,"Black smoker",9,"22211",12,4,30,26,23],[11,"Trench",9,"221111",10,0,32,28,24],[11,"Hadal zone",9,"221111",6,3,35,31,27],[11,"Leviathan",9,"222111",12,3,35,31,27]
   ].map(function (a, i) { return { i: i, ch: a[0], li: i % 4, name: a[1], n: a[2], pods: a[3].split("").map(Number), reefs: a[4], cap: a[5], pings: a[6], par: a[7], perfect: a[8] }; });
 
-  var STORE_URL = "apps.apple.com/app/id6841010481", PLAY_URL = "rawgabbits.github.io/sounding/play/";
+  // The same page runs in the iPhone app and the Android app. Only the shop's name, its link and a few native calls differ.
+  var ANDROID = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android");
+  var SHOP = ANDROID ? "Google Play" : "The App Store", SHOP_IN = ANDROID ? "Google Play" : "the App Store";
+  var STORE_URL = ANDROID ? "play.google.com/store/apps/details?id=com.rawgabbits.sounding" : "apps.apple.com/app/id6841010481", PLAY_URL = "rawgabbits.github.io/sounding/play/";
   // The free browser version (demo/index.html) sets SOUNDING_DEMO: the 24 free charts, the daily and practice, with one quiet link to the app
   // on a result and none before. Game groups such as r/WebGames want the game itself behind the link, not an advert for it.
   var DEMO = !!window.SOUNDING_DEMO;
@@ -523,7 +529,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   // because game sites such as CrazyGames refuse both.
   var PORTAL = !!window.SOUNDING_PORTAL;
   var FREE_ONLY = DEMO || PORTAL;   // both carry the free charts and no shop
-  if (FREE_ONLY) document.documentElement.classList.add("portal");
+  if (FREE_ONLY || ANDROID) document.documentElement.classList.add("portal");   // the wide layout; Android tablets can turn the app sideways
   function openStore() { location.href = "https://" + STORE_URL; }
   var DAILY_N = 7, DAILY_W = 3, DAILY_P = 11, SPACING = 3, EPOCH = Date.UTC(2026, 10, 30), LETTERS = "ABCDEFGHI";
   var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -596,6 +602,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   function blurred(g, v) { return g.cap && v >= g.cap; }
   function shotAt(g, c) { for (var k = 0; k < g.shots.length; k++) if (g.shots[k].c === c) return g.shots[k]; return null; }
   function found(g) { return g.shots.filter(function (p) { return p.v === 0; }).length; }
+  // Found whales still answer. The ones this number points back to, if any: then it says nothing sure about where another whale is.
+  function known(g, p) { return p.v > 0 && !blurred(g, p.v) ? g.whales.filter(function (w) { var s = shotAt(g, w); return s && s.v === 0 && dist(w, p.c, g.n) === p.v; }) : []; }
   function starsFor(g) { var n = g.shots.length; return !g.won ? 0 : n <= g.perfect ? 3 : n <= g.par ? 2 : 1; }
 
   /* ---------- state ---------- */
@@ -604,8 +612,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   var prefs = Object.assign({ sound: true, vol: 40, echo: true, haptic: true }, load("prefs", {}));
   var prog = Object.assign({ stars: {}, best: {} }, load("camp", {}));
 
-  /* ---------- Deep Waters pack (StoreKit through the app's Store plugin) ---------- */
-  // On the web (the Artifact preview) the pack is open. In the iPhone app it opens after a purchase
+  /* ---------- Deep Waters pack (StoreKit or Google Play through the app's Store plugin) ---------- */
+  // On the web (the Artifact preview) the pack is open. In the phone apps it opens after a purchase
   // or a restore; the entitlement is cached so it works offline, and checked again at launch.
   var store = { native: false, owned: !!load("pack", false), price: null, busy: false };
   function storeCall(method, args) {
@@ -623,6 +631,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     // Only a positive answer changes the cache: offline or signed out, keep what we had.
     storeCall("entitlements").then(function (r) { if ((r.ids || []).indexOf(PACK_ID) >= 0) setOwned(true); }).catch(function () {});
   })();
+  window.__soundingOwned = function () { if (!store.owned) { setOwned(true); toast("Deep Waters unlocked"); } };
   function buyPack() {
     if (store.busy) return; store.busy = true; renderCampaign();
     storeCall("purchase", { id: PACK_ID }).then(function (r) {
@@ -630,14 +639,14 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       if (r.status === "purchased") { setOwned(true); toast("Deep Waters unlocked"); }
       else if (r.status === "pending") { renderCampaign(); toast("Waiting for approval"); }
       else renderCampaign();
-    }).catch(function () { store.busy = false; renderCampaign(); toast("The App Store did not answer. Try again later."); });
+    }).catch(function () { store.busy = false; renderCampaign(); toast(SHOP + " did not answer. Try again later."); });
   }
   function restorePack() {
     if (store.busy) return; store.busy = true; renderCampaign();
     storeCall("restore").then(function (r) {
       store.busy = false;
-      if ((r.ids || []).indexOf(PACK_ID) >= 0) { setOwned(true); toast("Deep Waters restored"); } else { renderCampaign(); toast("No purchase found for this Apple account"); }
-    }).catch(function () { store.busy = false; renderCampaign(); toast("The App Store did not answer. Try again later."); });
+      if ((r.ids || []).indexOf(PACK_ID) >= 0) { setOwned(true); toast("Deep Waters restored"); } else { renderCampaign(); toast("No purchase found for this " + (ANDROID ? "Google" : "Apple") + " account"); }
+    }).catch(function () { store.busy = false; renderCampaign(); toast(SHOP + " did not answer. Try again later."); });
   }
   function persist() {
     save("game:" + KEY, S.daily); save("practice", S.practice); save("level", S.level); save("camp", prog); save("prefs", prefs);
@@ -706,8 +715,22 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.opacity = 0; setTimeout(function () { t.hidden = true; }, 220); }, 1800);
   }
 
+  /* ---------- a new day ---------- */
+  // The game can stay open for days. A daily chart already begun can be finished first; it counts for its own day.
+  function newDay() {
+    if (!S.daily || dayKey(today()) === KEY) return;
+    var onDaily = S.screen === "game" && S.game === S.daily, begun = S.daily.shots.length > 0;
+    if (onDaily && begun && !S.daily.over) return;
+    T = today(); KEY = dayKey(T);
+    var d = revive(load("game:" + KEY, null), "daily"); S.daily = d && d.key === KEY ? d : newDaily();
+    if (onDaily && !begun) playDaily(); else if (onDaily) show("home"); else if (S.screen === "home") renderHome();
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) newDay(); });
+  window.addEventListener("pageshow", newDay); window.addEventListener("focus", newDay); setInterval(newDay, 30000);
+
   /* ---------- screens and sheets ---------- */
   function show(name) {
+    if (name !== "game") { S.screen = name; newDay(); }
     S.screen = name; closeSheet();
     ["home", "campaign", "game"].forEach(function (s) { $(s).hidden = s !== name; });
     dress(name);
@@ -812,19 +835,25 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (hasPack()) { c.innerHTML = '<span class="sg-eyebrow">Deep Waters</span><p class="pack__text">Six more chapters, 24 charts. ' + (store.native ? "Yours to keep." : "Open in this preview.") + "</p>"; return c; }
     c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Chapters 1 to 6 are free and open as you win. The daily chart is free too. This pack adds six more chapters: kelp forests, sea fog, migrating pods, calving season, night watch and the abyss. One purchase, no ads, nothing collected.</p>';
     var acts = el("div", "pack__acts");
-    var buy = btn(store.busy ? "Opening the App Store…" : store.price ? "Unlock for " + store.price : "Unlock Deep Waters", "sg-btn--signal", buyPack);
+    var buy = btn(store.busy ? "Opening " + SHOP_IN + "…" : store.price ? "Unlock for " + store.price : "Unlock Deep Waters", "sg-btn--signal", buyPack);
     var res = btn("Restore purchase", "sg-btn--quiet", restorePack);
     buy.disabled = res.disabled = store.busy;
     acts.appendChild(buy); acts.appendChild(res); c.appendChild(acts);
     return c;
   }
-  $("chapters").addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t && !t.disabled) startLevel(+t.dataset.level); });
+  $("chapters").addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t && !t.disabled) openLevel(+t.dataset.level); });
 
   function startLevel(i) {
     S.level = newLevel(i); S.game = S.level; S.sel = null; S.tool = "ping"; persist();
     show("game"); intro(i);
   }
-  function intro(i) {
+  // Leaving a level keeps it: coming back offers the same chart, or a new one.
+  function openLevel(i) {
+    var g = S.level;
+    if (!g || g.level !== i || g.over || !(g.shots.length || g.marks.length)) { startLevel(i); return; }
+    S.game = g; S.sel = null; S.tool = "ping"; show("game"); intro(i, true);
+  }
+  function intro(i, again) {
     var L = LEVELS[i], w = L.pods.reduce(function (a, b) { return a + b; }, 0), extra = [];
     $("iEyebrow").textContent = "Chapter " + (L.ch + 1) + " · " + CHAPTERS[L.ch][0] + " · Level " + (L.li + 1);
     $("iTitle").textContent = L.name;
@@ -832,11 +861,13 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (calves) extra.push(calves === 1 ? "One whale has a calf right beside her." : ["", "", "Two", "Three", "Four"][calves] + " whales have calves right beside them.");
     if (L.reefs) extra.push(L.reefs + " reef squares. Nothing hides in rock.");
     if (L.cap) extra.push("Murky water: echoes of " + L.cap + " or more show as " + L.cap + "+.");
+    if (i === 1) extra.push("Two whales this time. One you have found still answers, so a number can point back to it.");
     if (!extra.length) extra.push(L.li === 0 && L.ch === 0 ? "One whale on a small chart. Ping, read the number, close in." : CHAPTERS[L.ch][1]);
     $("iText").textContent = extra.join(" ");
     $("iFacts").innerHTML = "<div><b>" + L.n + " × " + L.n + "</b><span>chart</span></div><div><b>" + w + "</b><span>" + (w === 1 ? "whale" : "whales") + "</span></div><div><b>" + L.pings + "</b><span>pings</span></div>";
     var best = prog.best[i];
     $("iTargets").innerHTML = "<div>" + stars(1) + "<span>Find every whale</span></div><div>" + stars(2) + "<span>In " + L.par + " pings or fewer</span></div><div>" + stars(3) + "<span>In " + L.perfect + " or fewer</span></div>" + (best ? '<div><span class="sg-mono">Your best: ' + best + " pings</span></div>" : "");
+    $("iStart").textContent = again ? "Carry on" : "Start"; $("iNew").hidden = !again;
     openSheet("intro");
   }
 
@@ -919,7 +950,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     else chips.push(g.kind === "daily" ? "Same chart for everyone today" : "Unlimited");
     $("chips").innerHTML = chips.map(function (c) { return '<span class="sg-pill">' + c + "</span>"; }).join("");
 
-    var sel = S.sel != null ? shotAt(g, S.sel) : null;
+    var sel = S.sel != null ? shotAt(g, S.sel) : null, back = sel ? known(g, sel) : [];
     cells.forEach(function (e, c) {
       var p = shotAt(g, c), cls = "cell", label = coord(c, n), rock = g.rocks.indexOf(c) >= 0, html;
       if (rock) { cls += " cell--rock"; html = ""; label += ", reef"; }
@@ -927,7 +958,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       else if (p) { cls += " cell--pinged" + (c === S.fresh ? " cell--new" : ""); html = buoy(g, c, p.v); label += blurred(g, p.v) ? ", " + g.cap + " or more steps" : ", " + p.v + " steps to nearest whale"; }
       else if (g.over && g.whales.indexOf(c) >= 0) { cls += " cell--missed"; html = ""; label += ", whale you missed"; }
       else { html = ""; if (g.marks.indexOf(c) >= 0) { cls += " cell--marked"; label += ", marked clear"; } else label += ", unknown"; }
-      if (sel && sel.v > 0 && !rock) { if (c === sel.c) cls += " cell--sel"; else if (!blurred(g, sel.v) && dist(c, sel.c, n) === sel.v && !(p && p.v === 0)) cls += " cell--ring"; }
+      if (sel && sel.v > 0 && !rock) { if (c === sel.c) cls += " cell--sel"; else if (back.length ? back.indexOf(c) >= 0 : !blurred(g, sel.v) && dist(c, sel.c, n) === sel.v) cls += " cell--ring"; }
       if (e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } // leave a floating buoy alone, so it never restarts
       e.className = cls; e.setAttribute("aria-label", label);
       e.disabled = rock || (g.over && !p);
@@ -939,7 +970,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     else if (!g.shots.length) st.textContent = S.tool === "mark" ? "Tap squares you have ruled out." : "Tap any square to send your first ping.";
     else if (sel && sel.v === 0) st.textContent = "Whale at " + coord(sel.c, n) + ". " + (rem ? rem + " still out there." : "") + (L && L.pods.indexOf(2) >= 0 ? " Calves stay touching." : "");
     else if (sel && blurred(g, sel.v)) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": murky. The nearest whale is "); var b = el("span", "k"); b.textContent = g.cap + " or more"; st.append(b, " steps away."); }
-    else if (sel) { st.innerHTML = ""; st.append(coord(sel.c, n) + ": nearest whale is "); var k2 = el("span", "k"); k2.textContent = sel.v + (sel.v === 1 ? " step" : " steps"); st.append(k2, " away, on a bright square."); }
+    else if (sel) { st.innerHTML = ""; st.append(coord(sel.c, n) + (back.length ? ": " : ": nearest whale is ")); var k2 = el("span", "k"); k2.textContent = sel.v + (sel.v === 1 ? " step" : " steps"); st.append(k2, back.length ? " to the whale you found at " + back.map(function (c) { return coord(c, n); }).join(" and ") + ". No other is nearer." : " away, on a bright square."); }
     else st.textContent = S.tool === "mark" ? "Tap squares you have ruled out. Tap again to clear." : "Tap a square to ping it.";
 
     $("toolPing").setAttribute("aria-pressed", S.tool === "ping");
@@ -1035,7 +1066,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       $("rEyebrow").textContent = g.kind === "daily" ? "Today's chart · " + dayLabel(T) : "Practice chart";
       $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." + seasonLine(g) : "Found " + found(g) + " of " + g.whales.length + ".";
       $("rShare").hidden = false; $("rShare").textContent = shareText(g);
-      acts.appendChild(btn(navigator.share ? "Share result" : "Copy result", "sg-btn--signal", copyResult));
+      acts.appendChild(btn(navigator.share || ANDROID ? "Share result" : "Copy result", "sg-btn--signal", copyResult));
       if (!hasPack() && !FREE_ONLY && g.kind === "daily") acts.appendChild(btn("More charts: Deep Waters", "sg-btn--quiet", function () { show("campaign"); }));
       acts.appendChild(btn(g.kind === "daily" ? "Play a practice chart" : "New practice chart", "sg-btn--quiet", playPractice));
       acts.appendChild(btn("Home", "sg-btn--quiet", function () { show("home"); }));
@@ -1047,6 +1078,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     var text = shareText(S.game);
     function fallback() { var r = document.createRange(); r.selectNodeContents($("rShare")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Result selected. Copy it from the menu."); }
     function copy() { try { navigator.clipboard.writeText(text).then(function () { toast("Result copied"); }, fallback); } catch (e) { fallback(); } }
+    if (ANDROID) { storeCall("share", { text: text }).catch(copy); return; }
     if (navigator.share) { navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); return; }
     copy();
   }
@@ -1093,6 +1125,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   $("toolPing").addEventListener("click", function () { S.tool = "ping"; renderGame(); });
   $("toolMark").addEventListener("click", function () { S.tool = "mark"; S.sel = null; renderGame(); });
   $("btnResult").addEventListener("click", result);
+  $("iNew").addEventListener("click", function () { startLevel(S.game.level); });
   $("btnRetry2").addEventListener("click", function () { var g = S.game; if (g.kind === "level") startLevel(g.level); else playPractice(); });
   // Unlock audio on the first touch (iOS needs a gesture).
   document.addEventListener("pointerdown", function once() { audio(); document.removeEventListener("pointerdown", once); }, { passive: true });
@@ -1110,13 +1143,19 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     } else if (DEMO && /[?&]daily\b/.test(location.search)) { // a shared result, or a list of daily puzzles: today's chart, with the rules first for a new player
       playDaily();
       if (!totalStars() && !S.daily.shots.length && !Object.keys(load("log", {})).length) openSheet("help");
-    } else if (FREE_ONLY && !totalStars() && !S.daily.shots.length) startLevel(0); // browser players want a new player in a game at once
+    } else if (FREE_ONLY && !totalStars() && !S.daily.shots.length) openLevel(0); // browser players want a new player in a game at once
     else show(scr === "campaign" ? "campaign" : "home");
   }
   if (hot && hot.snapshot) hot.snapshot(function () { return { daily: S.daily, practice: S.practice, level: S.level, screen: S.screen, mode: S.game && S.game.kind }; });
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
-  window.__sounding = { season: season, dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show };
+  // Android's Back button: close what is open, then go home. "exit" on the home screen lets the app leave.
+  window.__soundingBack = function () {
+    if (S.sheet) { closeSheet(); return "stay"; }
+    if (S.screen !== "home") { show("home"); return "stay"; }
+    return "exit";
+  };
+  window.__sounding = { season: season, dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show, pod: Sea.pod };
 })();
 </script>
 
