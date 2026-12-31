@@ -1,0 +1,25 @@
+/* The living water look (design/sounding.md) for Sounding's public pages: landing, press, support, pictures. Never the old dark look. */
+:root { color-scheme: light; --ink: #06304f; --dim: #4d6b80; --coral: #ff4a2b; --line: #d8e7ef; --pale: #e7f3f6; --link: #0560ad; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); font: 17px/1.55 "Bricolage Grotesque", system-ui, sans-serif; background: #1484d6; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #1484d6 url(water.jpg) center / cover; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 18px 64px; }
+h1 { font-size: clamp(64px, 14vw, 132px); font-weight: 800; font-stretch: 75%; line-height: .9; letter-spacing: -.01em; margin: 0 0 14px; color: #fff; text-shadow: 0 4px 0 rgba(4, 60, 110, .35), 0 8px 24px rgba(4, 50, 96, .4); }
+.lede { font-size: 21px; font-weight: 600; line-height: 1.4; color: #fff; max-width: 32em; margin: 0 0 24px; text-shadow: 0 1px 2px rgba(3, 50, 98, .8), 0 0 14px rgba(3, 60, 116, .75); }
+h2 { font-size: 30px; font-weight: 800; font-stretch: 78%; line-height: 1.1; margin: 0 0 12px; }
+.card { background: #fff; border-radius: 26px; padding: 24px 22px; margin: 18px 0; box-shadow: 0 6px 0 rgba(4, 60, 110, .16), 0 14px 34px rgba(4, 50, 96, .2); }
+.card p, .card ul, .card ol { max-width: 66ch; } .card > :last-child { margin-bottom: 0; } li { margin-bottom: 8px; } ul, ol { padding-left: 22px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+.btn { display: inline-flex; align-items: center; min-height: 54px; padding: 10px 24px; border-radius: 18px; font-weight: 800; text-decoration: none; color: #06304f; background: #fff; box-shadow: 0 4px 0 rgba(4, 60, 110, .28); }
+.btn.go { background: #d93414; color: #fff; box-shadow: 0 4px 0 #a32309; }
+.btn:active { transform: translateY(3px); box-shadow: none; }
+a { color: var(--link); text-underline-offset: 3px; } a:focus-visible, button:focus-visible { outline: 3px solid #ffd23d; outline-offset: 3px; }
+.row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 14px; scroll-snap-type: x proximity; } .row a { flex: none; scroll-snap-align: start; }
+.row img { display: block; width: 220px; border-radius: 22px; box-shadow: 0 6px 20px rgba(4, 50, 96, .35); }
+.wrap { flex-wrap: wrap; }
+.icon { width: 92px; height: 92px; border-radius: 21px; display: block; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(4, 50, 96, .35); }
+video { width: 100%; display: block; border-radius: 26px; box-shadow: 0 10px 30px rgba(4, 50, 96, .35); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 0; } dl div { background: var(--pale); border-radius: 16px; padding: 12px 14px; } dt { color: var(--dim); font-size: 14px; } dd { margin: 2px 0 0; font-weight: 700; }
+.copy button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 14px; background: var(--pale); color: var(--ink); font: 700 15px "Bricolage Grotesque", system-ui, sans-serif; cursor: pointer; }
+small, .dim { color: var(--dim); font-size: 15px; }
+footer { color: #fff; font-weight: 600; margin-top: 26px; text-shadow: 0 1px 3px rgba(3, 50, 98, .8); } footer a { color: #fff; display: inline-block; padding: 10px 0; }
