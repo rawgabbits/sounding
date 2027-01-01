@@ -156,15 +156,43 @@ button { font: inherit; color: inherit; }
 .cell--out { background: none; box-shadow: none; }
 .cell--out::after { content: ""; width: 12%; height: 12%; border-radius: 50%; background: #fff; opacity: .6; }
 .cell--marked::after { content: ""; width: 26%; height: 26%; border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 2px 4px rgba(0, 30, 60, .4); }
+.cell--kelp::before, .cell--stone::before, .bit { background: center/contain no-repeat; }
+.cell--kelp::before, .cell--stone::before { content: ""; position: absolute; inset: 3%; pointer-events: none; }
+.cell--kelp::before, .bit--kelp { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%230c6b3c' stroke-width='5'%3E%3Cpath d='M9 37c-5-9 5-12 0-21 0-4 1-7 3-9M21 38c6-9-5-15 1-25 1-3 1-6 0-9M32 37c-5-8 4-12-1-20 0-4 1-6 2-8'/%3E%3C/g%3E%3Cg stroke='%2359c46a' stroke-width='2.4'%3E%3Cpath d='M9 37c-5-9 5-12 0-21 0-4 1-7 3-9M21 38c6-9-5-15 1-25 1-3 1-6 0-9M32 37c-5-8 4-12-1-20 0-4 1-6 2-8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.cell--stone::before, .bit--stone { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='22' rx='18' ry='16' fill='%23a9713f'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='16' fill='%23ffe3b0'/%3E%3Cg fill='none' stroke='%23d98f45' stroke-width='2.2'%3E%3Cellipse cx='20' cy='20' rx='12' ry='10.4'/%3E%3Cellipse cx='20' cy='20' rx='5.5' ry='4.6'/%3E%3C/g%3E%3C/svg%3E"); }
+.cell--shoal, .bit--shoal { background: center/86% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ffc928' stroke='%23a45f00' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath id='f' d='M4 12c4-5 10-5 13 0l4-3v6l-4-3c-3 5-9 5-13 0z'/%3E%3Cpath d='M18 22c4-5 10-5 13 0l4-3v6l-4-3c-3 5-9 5-13 0z'/%3E%3Cpath d='M5 31c4-5 10-5 13 0l4-3v6l-4-3c-3 5-9 5-13 0z'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: none; }
+.cell--out::after { position: relative; }
+.cell--stone.cell--out::after { width: 18%; height: 18%; background: #a45f00; opacity: .9; }
+.cell--stone.cell--out::before { inset: 16%; }
+.cell--kelp.cell--out::before { opacity: .5; }
+.cell--ring::before { opacity: .6; }
+.cell .buoy { position: relative; }
+.buoy--two { font-size: .72em; letter-spacing: -.04em; }
+.buoy--two i { font-style: normal; opacity: .75; margin: 0 .06em; }
+.area { position: absolute; pointer-events: none; box-sizing: border-box; border: 3px dashed #fff; border-radius: calc(var(--cs) * .32); filter: drop-shadow(0 1px 2px rgba(0, 30, 60, .5)); left: calc(var(--ax) * (var(--cs) + 2px) - 2px); top: calc(6px + var(--ay) * (var(--cs) + 2px) - 2px); width: calc(var(--aw) * (var(--cs) + 2px) + 2px); height: calc(var(--ah) * (var(--cs) + 2px) + 2px); }
+.area--new { animation: areaIn 420ms var(--spring) backwards; }
+@keyframes areaIn { from { transform: scale(.6); opacity: 0; } }
+.area b { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); padding: 3px 9px; border-radius: 99px; background: #fff; color: var(--ink); font: 800 13px/1.2 var(--font); white-space: nowrap; }
+.bits { display: grid; gap: 9px; }
+.bits:empty { display: none; }
+.bits div { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center; font-size: 15.5px; font-weight: 550; line-height: 1.35; }
+.bit { width: 42px; height: 42px; border-radius: 13px; background-color: #29a3c4; display: grid; place-items: center; color: #fff; font: 800 17px/1 var(--font); box-sizing: border-box; }
+.bit--shoal { background-color: #29a3c4; }
+.bit--sweep { border: 3px dashed #fff; outline: 2px solid #29a3c4; outline-offset: -1px; }
+.bit--beam { background: linear-gradient(#29a3c4 34%, #fff 34% 66%, #29a3c4 66%); }
+.game--end ~ .scrim { background: none; }
+.game--end .hud, .game--end .charges, .game--end .chips, .game--end .stage, .game--end .status, .game--end .tools { visibility: hidden; }
 .cell--missed { box-shadow: inset 0 0 0 3px var(--sun); background: none; }
 .spray { position: absolute; inset: 0; pointer-events: none; }
 .spray i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff; animation: spray 900ms var(--out) forwards; }
 @keyframes spray { from { transform: translate(0, 0) scale(.6); opacity: 1; } 60% { opacity: .95; } to { transform: translate(var(--x), var(--y)) scale(.1); opacity: 0; } }
 .status { margin: 0; min-height: 44px; box-sizing: border-box; display: block; padding: 11px 16px; text-align: center; border-radius: 18px; background: var(--sail); font: 650 15px/1.4 var(--font); flex: none; box-shadow: var(--lift); }
 .status .k { color: #cf2f12; font-weight: 800; }
-.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex: none; background: var(--sail); border-radius: 999px; padding: 4px; box-shadow: var(--lift); }
+.tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; flex: none; background: var(--sail); border-radius: 999px; padding: 4px; box-shadow: var(--lift); }
 .tool { min-height: 48px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 750 16px/1 var(--font); cursor: pointer; transition: background 200ms; }
 .tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.tool:disabled { opacity: .45; cursor: default; }
+.tool[hidden] { display: none; }
 
 .board--gone .cell { opacity: .25; transition: opacity 700ms; }
 #game { animation-name: fade; }
@@ -282,6 +310,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   <p class="status" id="status" role="status"></p>
   <div class="tools" id="tools" role="group" aria-label="What a tap does">
     <button class="tool" id="toolPing" aria-pressed="true">Ping</button>
+    <button class="tool" id="toolSweep" aria-pressed="false">Sweep</button>
+    <button class="tool" id="toolBeam" aria-pressed="false">Beam</button>
     <button class="tool" id="toolMark" aria-pressed="false">Mark clear</button>
   </div>
   <div class="tools" id="overTools" hidden>
@@ -297,6 +327,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   <span class="sg-eyebrow" id="iEyebrow"></span>
   <h2 id="iTitle"></h2>
   <p id="iText"></p>
+  <div class="bits" id="iBits"></div>
   <div class="facts" id="iFacts"></div>
   <div class="targets" id="iTargets"></div>
   <div class="acts"><button class="sg-btn sg-btn--signal" id="iStart" data-close>Start</button><button class="sg-btn sg-btn--quiet" id="iNew" hidden>New chart</button></div>
@@ -311,6 +342,13 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   <div class="acts" id="rActs"></div>
 </section>
 
+<section class="sheet" id="sheet-board" role="dialog" aria-labelledby="bTitle" hidden>
+  <h2 id="bTitle">Daily leaderboard</h2>
+  <p>See how your pings compare with everyone who found the pod today. It runs on Apple's Game Center.</p>
+  <p>Other players will see your Game Center nickname, your picture and your score. You can turn it off in Settings.</p>
+  <div class="acts"><button class="sg-btn sg-btn--signal" id="bJoin">Join</button><button class="sg-btn sg-btn--quiet" data-close>Not now</button></div>
+</section>
+
 <section class="sheet" id="sheet-settings" role="dialog" aria-labelledby="sTitle" hidden>
   <h2 id="sTitle">Settings</h2>
   <div>
@@ -319,6 +357,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     <label class="set"><span><b>Echo return</b><small>Further whales echo later</small></span><input type="checkbox" class="switch" id="optEcho"></label>
     <label class="set"><span><b>Haptics</b><small>A tap when you find a whale</small></span><input type="checkbox" class="switch" id="optHaptic"></label>
     <label class="set"><span><b>Clear empty squares</b><small>Off is harder: you mark them yourself</small></span><input type="checkbox" class="switch" id="optClear"></label>
+    <label class="set" id="rowBoard" hidden><span><b>Daily leaderboard</b><small>Others see your Game Center name, picture and score</small></span><input type="checkbox" class="switch" id="optBoard"></label>
     <div class="set"><span><b>Campaign progress</b><small id="resetNote">Clears your stars</small></span><button class="sg-btn sg-btn--quiet sg-btn--small" id="btnReset">Reset</button></div>
   </div>
   <div class="acts"><button class="sg-btn" data-close>Done</button></div>
@@ -336,9 +375,17 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   </ol>
   <span class="sg-eyebrow">In the campaign</span>
   <ul>
+    <li data-from="4"><b>Sweep.</b> Once a chart, free. It counts the whales two squares all round where you tap.</li>
     <li><b>Reefs.</b> No whale hides in rock and you cannot ping it.</li>
     <li><b>Calves.</b> A calf swims right beside its mother, touching her square. Find one and the other is next to it.</li>
     <li><b>Murky water.</b> Far echoes blur. A 3+ means the nearest hidden whale is three or more steps away.</li>
+    <li data-from="20"><b>Echo stones.</b> A ping from a stone brings back two numbers: the nearest whale and the next one. Stones hear clearly in any water.</li>
+    <li data-from="24"><b>Kelp.</b> It soaks up a ping. From kelp you hear 1 and 2, and anything further is 3+. Whales do hide in it.</li>
+    <li data-from="28"><b>Lifting fog.</b> With every whale you find, you hear one step further.</li>
+    <li data-from="32"><b>On the move.</b> Every few pings each hidden whale swims one square, and the numbers follow. They never swim onto a square you have pinged.</li>
+    <li data-from="36"><b>Shoals.</b> Fish echo like a whale. Ping a shoal and it scatters for good. A sweep counts whales only, never fish.</li>
+    <li data-from="40"><b>Beam.</b> Once a chart, free. It counts the whales in one row, never fish.</li>
+    <li data-from="44"><b>The leviathan.</b> One whale across four squares. Touch any part and you have found it.</li>
     <li><b>Stars.</b> One for finding them all, two for par, three for a perfect sounding. Every chart is new each try.</li>
   </ul>
   <div class="acts"><button class="sg-btn" data-close>Got it</button></div>
@@ -491,37 +538,43 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   /* ---------- content ---------- */
   var CHAPTERS = [
     ["Shallows", "Small charts to learn the echo."],
-    ["Open water", "The full chart, then bigger ones."],
+    ["Open water", "Bigger charts, and one wide sweep to help."],
     ["Reefs", "Rocks hold no whales and cannot be pinged."],
     ["Calving grounds", "A calf swims right beside its mother. Find both."],
     ["Murky water", "Far echoes blur. Big numbers show as 3+ or 4+."],
-    ["The deep", "The big chart, with everything at once."],
-    ["Kelp forest", "More rock than water. Read the gaps."],
-    ["Sea fog", "Only echoes of 1 and 2 come back clear. Everything else is 3+."],
-    ["Migration", "Big pods passing through. Five, six, seven whales."],
-    ["Calving season", "Mothers and calves everywhere."],
-    ["Night watch", "Reefs, calves and murky water, under the moon."],
-    ["The abyss", "The hardest charts in the sea."]
+    ["The deep", "Echo stones: smooth rock that hears two whales at once."],
+    ["Kelp forest", "Kelp soaks up a ping. In it you only hear what is close."],
+    ["Sea fog", "Thick fog that lifts a little with every whale you find."],
+    ["Migration", "The whales are on the move. Keep up with them."],
+    ["Feeding grounds", "Shoals of fish echo just like whales."],
+    ["Night watch", "A beam hears whales only, never fish. Use it well."],
+    ["The abyss", "Something huge is down here. It lies across four squares."]
   ];
   // The first 24 levels are free. Chapters 7 to 12 are the Deep Waters pack, one in-app purchase.
   var FREE = 24, PACK_ID = "com.rawgabbits.sounding.deepwaters";
   // [chapter, name, size, pods (1 = whale, 2 = mother and calf), reefs, murky cap, pings, par, perfect]
   // Ping budgets are for a first-time player: three quarters of those in 2.0 (Anthony, 31 Dec 2026). That player wins 86% or more everywhere (tools/tune.js). Par and perfect are for a careful one.
+  // The last column is what 2.2 added (Anthony, 31 Dec 2026): sweep and beam (listening tools, once a chart), stones, kelp, drift (whales move
+  // every so many pings), lift (fog lifts by a step with each whale found), shoals (fish that echo like a whale). A pod of 4 is the leviathan.
   var LEVELS = [
     [0,"First echo",5,"1",0,0,6,5,2],[0,"Two tails",5,"11",0,0,10,6,4],[0,"Kelp edge",6,"11",0,0,11,7,4],[0,"Little pod",6,"111",0,0,15,8,6],
     [1,"Blue line",7,"111",0,0,15,8,6],[1,"Lean tanks",7,"111",0,0,14,8,6],[1,"Wide sea",8,"111",0,0,15,9,6],[1,"Four of them",8,"1111",0,0,20,10,7],
     [2,"Coral garden",7,"111",6,0,14,8,6],[2,"Narrows",7,"111",10,0,14,8,5],[2,"Atoll",8,"1111",8,0,18,10,7],[2,"Shipwreck",8,"1111",12,0,17,10,7],
     [3,"New calf",6,"2",0,0,9,6,4],[3,"Nursery",7,"21",0,0,14,8,6],[3,"Escort",7,"211",0,0,21,10,7],[3,"Two families",8,"221",0,0,23,12,9],
     [4,"Silt",7,"111",0,4,15,10,7],[4,"Plankton bloom",7,"111",0,3,17,12,8],[4,"Estuary",8,"1111",6,3,22,15,11],[4,"Storm run-off",8,"211",0,3,23,16,12],
-    [5,"Drop-off",9,"1111",0,0,20,10,8],[5,"Seamount",9,"2111",8,0,26,12,9],[5,"Midnight zone",9,"11111",0,4,24,16,12],[5,"The great pod",9,"2211",10,4,29,17,14],
+    [5,"Drop-off",8,"1111",0,0,16,10,8,{stones:5}],[5,"Seamount",9,"2111",8,0,20,11,9,{stones:5}],[5,"Midnight zone",9,"11111",0,4,23,14,12,{stones:6}],[5,"The great pod",9,"2211",10,4,24,15,13,{stones:6}],
     // Deep Waters pack (chapters 7 to 12). Budgets from tools/tune.js.
-    [6,"Kelp forest",8,"111",18,0,12,8,6],[6,"Holdfast",8,"1111",22,0,15,9,7],[6,"Canopy",9,"1111",24,0,16,10,7],[6,"Sea otter bay",9,"11111",28,0,20,11,8],
-    [7,"Sea mist",7,"111",0,3,17,12,8],[7,"Haar",8,"111",0,3,20,13,10],[7,"Lighthouse rocks",8,"1111",6,3,22,15,11],[7,"Whiteout",9,"1111",0,3,27,17,13],
-    [8,"Passage",8,"11111",0,0,23,12,9],[8,"Feeding run",9,"111111",0,0,30,13,10],[8,"Bubble net",9,"111111",8,0,28,13,10],[8,"Superpod",9,"1111111",0,0,34,14,12],
-    [9,"Three mothers",8,"222",0,0,24,13,10],[9,"Creche",9,"2221",0,0,33,15,12],[9,"Lagoon",9,"2222",8,0,33,16,13],[9,"Calving season",9,"22211",0,0,39,16,14],
-    [10,"Dusk",8,"211",6,3,21,15,12],[10,"Moonless",8,"2111",0,3,29,17,14],[10,"Night reef",9,"2211",14,3,30,20,17],[10,"Graveyard shift",9,"22111",8,3,36,22,18],
-    [11,"Black smoker",9,"22211",12,4,36,20,17],[11,"Trench",9,"221111",10,0,39,16,13],[11,"Hadal zone",9,"221111",6,3,42,24,20],[11,"Leviathan",9,"222111",12,3,42,25,21]
-  ].map(function (a, i) { return { i: i, ch: a[0], li: i % 4, name: a[1], n: a[2], pods: a[3].split("").map(Number), reefs: a[4], cap: a[5], pings: a[6], par: a[7], perfect: a[8] }; });
+    [6,"Kelp forest",7,"111",0,0,14,8,6,{kelp:16}],[6,"Holdfast",8,"1111",8,0,17,10,8,{kelp:18}],[6,"Canopy",9,"1111",8,0,19,10,8,{kelp:28}],[6,"Sea otter bay",9,"11111",10,0,21,12,10,{kelp:26,stones:3}],
+    [7,"Sea mist",7,"111",0,3,15,9,7,{lift:1}],[7,"Haar",8,"111",0,3,16,9,7,{lift:1,stones:4}],[7,"Lighthouse rocks",8,"1111",6,3,18,10,8,{lift:1,stones:4}],[7,"Whiteout",9,"11111",0,3,22,12,10,{lift:1,stones:5}],
+    [8,"Passage",8,"111",0,0,15,8,6,{drift:4}],[8,"Feeding run",8,"1111",0,0,17,10,8,{drift:3}],[8,"Bubble net",9,"11111",8,0,20,11,9,{drift:3}],[8,"Superpod",9,"111111",0,0,23,13,11,{drift:3}],
+    [9,"Bait ball",8,"111",0,0,16,9,7,{shoals:1}],[9,"Creche",9,"2211",0,0,25,14,12,{shoals:1}],[9,"Lagoon",9,"222",8,0,26,15,13,{shoals:2}],[9,"Feeding frenzy",9,"11111",6,0,24,13,11,{shoals:2,drift:4}],
+    [10,"Dusk",8,"111",0,0,18,10,8,{shoals:2}],[10,"Moonless",8,"2111",0,3,25,16,13,{shoals:1,stones:3}],[10,"Night reef",9,"2211",14,3,28,18,15,{shoals:1,stones:3}],[10,"Graveyard shift",9,"11111",8,0,23,13,11,{shoals:2,drift:3,kelp:14}],
+    [11,"Black smoker",9,"411",0,0,15,8,6,{}],[11,"Trench",9,"4211",10,0,18,11,9,{kelp:16}],[11,"Hadal zone",9,"4211",6,3,25,17,14,{stones:4,shoals:1}],[11,"Leviathan",9,"41111",8,3,25,17,14,{stones:4,shoals:1,drift:3}]
+  ].map(function (a, i) {
+    var x = a[9] || {};
+    return { i: i, ch: a[0], li: i % 4, name: a[1], n: a[2], pods: a[3].split("").map(Number), reefs: a[4], cap: a[5], pings: a[6], par: a[7], perfect: a[8],
+      stones: x.stones || 0, kelp: x.kelp || 0, drift: x.drift || 0, lift: x.lift || 0, shoals: x.shoals || 0, kit: i >= 40 ? { sweep: 1, beam: 1 } : i >= 4 ? { sweep: 1 } : {} };
+  });
 
   // The same page runs in the iPhone app and the Android app. Only the shop's name, its link and a few native calls differ.
   var ANDROID = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android");
@@ -560,24 +613,116 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     }
   }
   function placeLevel(L, rand) {
-    var n = L.n;
+    var n = L.n, any = function (a) { return a[Math.floor(rand() * a.length)]; };
     for (var t = 0; t < 5000; t++) {
-      var rocks = [], pods = [], ok = true;
+      var rocks = [], groups = [], ok = true, open = function (x) { return rocks.indexOf(x) < 0; };
       while (rocks.length < L.reefs) { var r = Math.floor(rand() * n * n); if (rocks.indexOf(r) < 0) rocks.push(r); }
-      for (var p = 0; p < L.pods.length && ok; p++) {
+      var want = L.pods.slice(); for (var o = 0; o < (L.shoals || 0); o++) want.push(1);
+      for (var p = 0; p < want.length && ok; p++) {
         var placed = false;
         for (var k = 0; k < 300 && !placed; k++) {
-          var c = Math.floor(rand() * n * n); if (rocks.indexOf(c) >= 0) continue;
-          var cells = [c];
-          if (L.pods[p] === 2) { var ns = nbrs(c, n).filter(function (x) { return rocks.indexOf(x) < 0; }); if (!ns.length) continue; cells.push(ns[Math.floor(rand() * ns.length)]); }
-          if (pods.every(function (q) { return q.every(function (a) { return cells.every(function (b) { return dist(a, b, n) >= SPACING; }); }); })) { pods.push(cells); placed = true; }
+          var c = Math.floor(rand() * n * n), cells = [c]; if (!open(c)) continue;
+          if (want[p] === 2) { var ns = nbrs(c, n).filter(open); if (!ns.length) continue; cells.push(any(ns)); }
+          if (want[p] === 4) { if (c % n === n - 1 || c >= n * n - n) continue; cells = [c, c + 1, c + n, c + n + 1]; if (!cells.every(open)) continue; }
+          if (groups.every(function (q) { return q.every(function (a) { return cells.every(function (b) { return dist(a, b, n) >= SPACING; }); }); })) { groups.push(cells); placed = true; }
         }
         if (!placed) ok = false;
       }
-      if (ok) return { rocks: rocks, pods: pods };
+      if (!ok) continue;
+      // Kelp grows in patches and stones lie anywhere, both blind to where the whales are.
+      var kelp = [], stones = [], all = []; for (var z = 0; z < n * n; z++) if (open(z)) all.push(z);
+      while (stones.length < (L.stones || 0)) { var st = any(all); if (stones.every(function (x) { return dist(x, st, n) > 1; })) stones.push(st); }
+      while (kelp.length < (L.kelp || 0)) {
+        var from = kelp.length && rand() < .8 ? any(nbrs(any(kelp), n)) : any(all);
+        if (open(from) && kelp.indexOf(from) < 0 && stones.indexOf(from) < 0) kelp.push(from);
+      }
+      return { rocks: rocks, pods: groups.slice(0, L.pods.length), shoals: groups.slice(L.pods.length).map(function (q) { return q[0]; }), kelp: kelp, stones: stones };
     }
     throw new Error("no layout");
   }
+  function mkGame(o) {
+    ["shots", "marks", "rocks", "shoals", "kelp", "stones", "areas"].forEach(function (k) { o[k] = o[k] || []; });
+    o.kit = o.kit || {}; o.cap = o.cap || 0; o.drift = o.drift || 0; o.lift = o.lift || 0; o.over = !!o.over; o.won = !!o.won;
+    o.whales = [].concat.apply([], o.pods); return o;
+  }
+  // A shot: c the square, v the steps to the nearest echo (0 a whale, -1 a shoal of fish), w the steps to the second nearest, from a stone.
+  function shotAt(g, c) { for (var k = 0; k < g.shots.length; k++) if (g.shots[k].c === c) return g.shots[k]; return null; }
+  function hit(g, c) { var s = shotAt(g, c); return !!s && s.v === 0; }
+  // Whales still hidden, each as its squares. The leviathan is one whale on four squares, found by touching any of them.
+  function units(g) {
+    var u = [];
+    g.pods.forEach(function (p) { if (p.length === 4) { if (!p.some(function (c) { return hit(g, c); })) u.push(p); } else p.forEach(function (c) { if (!hit(g, c)) u.push([c]); }); });
+    return u;
+  }
+  function total(g) { return g.pods.reduce(function (a, p) { return a + (p.length === 4 ? 1 : p.length); }, 0); }
+  function found(g) { return total(g) - units(g).length; }
+  function shoalsLeft(g) { return g.shoals.filter(function (c) { return !shotAt(g, c); }); }
+  // Everything that echoes: whales still hidden, and shoals not yet scattered.
+  function echoes(g) { return units(g).concat(shoalsLeft(g).map(function (c) { return [c]; })); }
+  function listen(g, c, es) {
+    var d = (es || echoes(g)).map(function (u) { return Math.min.apply(null, u.map(function (x) { return dist(x, c, g.n); })); }).sort(function (a, b) { return a - b; });
+    return { v: d.length ? d[0] : 99, w: g.stones.indexOf(c) >= 0 && d.length > 1 ? d[1] : 0 };
+  }
+  function echo(g, c) { return listen(g, c).v; }
+  // From this far the number is only "3+". A stone hears clearly in any water, kelp never does.
+  function capAt(g, c) {
+    if (g.stones.indexOf(c) >= 0) return 0;
+    var cap = g.cap ? g.cap + (g.lift ? found(g) : 0) : 0;
+    return g.kelp.indexOf(c) >= 0 ? Math.min(cap || 99, 3) : cap;
+  }
+  function blurred(g, p) { var cap = capAt(g, p.c); return !!cap && p.v >= cap; }
+  function within(g, a, c) { var n = g.n, y = Math.floor(c / n), ay = Math.floor(a.c / n); return a.t === "beam" ? y === ay : Math.abs(y - ay) <= 2 && Math.abs(c % n - a.c % n) <= 2; }
+  function count(g, a) { return units(g).filter(function (u) { return u.some(function (c) { return within(g, a, c); }); }).length; }
+  // Every number is the way to the nearest echo still hidden (1.9). A find, a scattered shoal or a move therefore changes the numbers already there.
+  function reecho(g) {
+    var ch = [], es = echoes(g);
+    if (es.length) g.shots.forEach(function (p) { if (p.v <= 0) return; var e = listen(g, p.c, es); if (e.v !== p.v || e.w !== (p.w || 0)) { p.v = e.v; p.w = e.w; ch.push(p.c); } });
+    g.areas.forEach(function (a) { a.k = count(g, a); });
+    return ch;
+  }
+  // Can a hidden whale be here, going by what the player can see? Nothing is nearer to a buoy than its number says, and the last echo is exactly
+  // that far from every one. Where every whale swims alone, they also keep their distance from what is found. Sweeps and beams count whales only.
+  function fitter(g) {
+    var us = units(g), es = us.length + shoalsLeft(g).length, apart = g.pods.every(function (p) { return p.length === 1; }), big = us.some(function (u) { return u.length > 1; });
+    var gone = [], nums = [];
+    g.shots.forEach(function (p) { if (p.v <= 0) gone.push(p.c); else { var far = blurred(g, p); nums.push({ c: p.c, v: far ? capAt(g, p.c) : p.v, w: p.w || 0, far: far }); } });
+    return function (c) {
+      if (!us.length || g.rocks.indexOf(c) >= 0 || shotAt(g, c)) return false;
+      if (apart && gone.some(function (x) { return dist(x, c, g.n) < SPACING; })) return false;
+      return nums.every(function (p) {
+        var d = dist(p.c, c, g.n);
+        if (p.far) return d >= p.v;
+        if (big) return d >= p.v;
+        if (es === 1) return d === p.v;
+        if (p.w) return d === p.v || (es === 2 ? d === p.w : d >= p.w);
+        return d >= p.v;
+      }) && g.areas.every(function (a) { return within(g, a, c) ? a.k > 0 : big || a.k < us.length; });
+    };
+  }
+  function fits(g, c) { return fitter(g)(c); }
+  // One ping. Returns what came back; the caller draws it.
+  function ping(g, c) {
+    var e = listen(g, c), v = e.v === 0 && g.shoals.indexOf(c) >= 0 ? -1 : e.v;
+    g.shots.push({ c: c, v: v, w: v > 0 ? e.w : 0 });
+    var changed = v <= 0 ? reecho(g) : [];
+    if (!units(g).length) { g.over = true; g.won = true; } else if (g.shots.length >= g.max) { g.over = true; g.won = false; }
+    g.due = !g.over && !!g.drift && g.shots.length % g.drift === 0;
+    return { v: v, changed: changed };
+  }
+  // Whales on the move: each lone whale swims one square, never onto a square already pinged, never close to another echo.
+  function swim(g, rand) {
+    g.due = false; if (g.over) return [];
+    g.pods.forEach(function (p, i) {
+      if (p.length !== 1 || hit(g, p[0])) return;
+      var others = g.shoals.concat.apply(g.shoals, g.pods.filter(function (q, k) { return k !== i; }));
+      var to = nbrs(p[0], g.n).filter(function (c) { return g.rocks.indexOf(c) < 0 && !shotAt(g, c) && others.every(function (o) { return dist(o, c, g.n) >= SPACING; }); });
+      if (to.length) p[0] = to[Math.floor(rand() * to.length)];
+    });
+    g.whales = [].concat.apply([], g.pods);
+    return reecho(g);
+  }
+  // Listening tools: free, once a chart. A sweep counts the whales two squares all round, a beam the whales in one row.
+  function useTool(g, t, c) { if (!(g.kit[t] > 0) || g.over) return null; g.kit[t]--; var a = { t: t, c: c, k: 0 }; a.k = count(g, a); g.areas.push(a); return a; }
   function coord(c, n) { return LETTERS[c % n] + (Math.floor(c / n) + 1); }
 
   /* ---------- dates ---------- */
@@ -592,66 +737,74 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 
   /* ---------- games ---------- */
   var T = today(), KEY = dayKey(T);
-  function mkGame(o) { o.shots = o.shots || []; o.marks = o.marks || []; o.rocks = o.rocks || []; o.cap = o.cap || 0; o.over = !!o.over; o.won = !!o.won; o.whales = [].concat.apply([], o.pods); return o; }
   function newDaily() { var w = placeDaily(rng(hash("sounding:" + KEY))); return mkGame({ kind: "daily", key: KEY, n: DAILY_N, pods: w.map(function (c) { return [c]; }), max: DAILY_P }); }
   function newPractice() { var w = placeDaily(rng((Math.random() * 4294967296) >>> 0)); return mkGame({ kind: "practice", n: DAILY_N, pods: w.map(function (c) { return [c]; }), max: DAILY_P }); }
-  function newLevel(i) { var L = LEVELS[i], lay = placeLevel(L, rng((Math.random() * 4294967296) >>> 0)); return mkGame({ kind: "level", level: i, n: L.n, pods: lay.pods, rocks: lay.rocks, cap: L.cap, max: L.pings, par: L.par, perfect: L.perfect }); }
+  function newLevel(i) { var L = LEVELS[i], lay = placeLevel(L, rng((Math.random() * 4294967296) >>> 0)); return mkGame(Object.assign(lay, { kind: "level", level: i, sea: seaOf(L), n: L.n, cap: L.cap, lift: L.lift, drift: L.drift, kit: Object.assign({}, L.kit), max: L.pings, par: L.par, perfect: L.perfect })); }
+  // What a level is made of. A chart saved before the level changed is let go, and a new one is drawn.
+  function seaOf(L) { return [L.n, L.pods.join(""), L.reefs, L.cap, L.stones, L.kelp, L.drift, L.lift, L.shoals].join("."); }
   // 1.0 saved games used "pings" for the shots list.
   function revive(g, kind) {
     if (!g) return null;
     if (Array.isArray(g.pings) && !g.shots) return renew(mkGame({ kind: kind, key: g.key, n: DAILY_N, pods: g.whales.map(function (c) { return [c]; }), max: DAILY_P, shots: g.pings, marks: g.marks, over: g.over, won: g.won }));
+    if (g.kind === "level" && !(LEVELS[g.level] && (g.sea ? g.sea === seaOf(LEVELS[g.level]) : g.level < 20))) return null;
     return g.pods ? renew(mkGame(g)) : null;
   }
   // A game left half way in an older version gets today's rule and today's pings.
   function renew(g) {
     if (!g || g.over) return g;
+    if (g.due) swim(g, Math.random);
     var L = g.kind === "level" ? LEVELS[g.level] : null;
-    g.max = L ? L.pings : DAILY_P; if (L) { g.par = L.par; g.perfect = L.perfect; g.cap = L.cap; }
+    g.max = L ? L.pings : DAILY_P; if (L) { g.par = L.par; g.perfect = L.perfect; g.cap = L.cap; if (!g.sea) { g.sea = seaOf(L); g.kit = Object.assign({}, L.kit); } }
     if (g.shots.length >= g.max) g.max = g.shots.length + 3;   // 2.1 gives fewer pings: a game already past them can still be finished
     reecho(g); return g;
   }
-  // Every number is the way to the nearest whale still hidden (1.9). A find therefore changes the numbers already on the chart.
-  function hidden(g) { return g.whales.filter(function (w) { var s = shotAt(g, w); return !(s && s.v === 0); }); }
-  function echo(g, c) { var m = 99; hidden(g).forEach(function (w) { m = Math.min(m, dist(w, c, g.n)); }); return m; }
-  function reecho(g) { var ch = []; if (hidden(g).length) g.shots.forEach(function (p) { if (p.v === 0) return; var v = echo(g, p.c); if (v !== p.v) { p.v = v; ch.push(p.c); } }); return ch; }
-  // Can a hidden whale be here, going by the numbers? Nothing is nearer to a buoy than its number says, and the last whale is exactly that far
-  // from every one. Where there are no calves, whales also keep their distance from the ones found.
-  function fits(g, c) {
-    if (g.rocks.indexOf(c) >= 0 || shotAt(g, c)) return false;
-    var last = hidden(g).length === 1, apart = g.pods.every(function (p) { return p.length === 1; });
-    return g.shots.every(function (p) { var d = dist(p.c, c, g.n); return p.v === 0 ? !apart || d >= SPACING : blurred(g, p.v) ? d >= g.cap : last ? d === p.v : d >= p.v; });
-  }
-  function blurred(g, v) { return g.cap && v >= g.cap; }
-  function shotAt(g, c) { for (var k = 0; k < g.shots.length; k++) if (g.shots[k].c === c) return g.shots[k]; return null; }
-  function found(g) { return g.shots.filter(function (p) { return p.v === 0; }).length; }
   function starsFor(g) { var n = g.shots.length; return !g.won ? 0 : n <= g.perfect ? 3 : n <= g.par ? 2 : 1; }
 
   /* ---------- state ---------- */
   var hot = window.claude && window.claude.hot;
   var S = { screen: "home", game: null, tool: "ping", sel: null, daily: null, practice: null, level: null, sheet: null };
-  var prefs = Object.assign({ sound: true, vol: 40, echo: true, haptic: true, clear: true }, load("prefs", {}));
+  var prefs = Object.assign({ sound: true, vol: 60, echo: true, haptic: true, clear: true }, load("prefs", {}));
+  if (!prefs.v22) { if (prefs.vol === 40) prefs.vol = 60; prefs.v22 = 1; }   // 40 was the old usual setting
   var prog = Object.assign({ stars: {}, best: {} }, load("camp", {}));
 
   /* ---------- Deep Waters pack (StoreKit or Google Play through the app's Store plugin) ---------- */
   // On the web (the Artifact preview) the pack is open. In the phone apps it opens after a purchase
   // or a restore; the entitlement is cached so it works offline, and checked again at launch.
-  var store = { native: false, owned: !!load("pack", false), price: null, busy: false };
+  var store = { trial: false, native: false, owned: !!load("pack", false), price: null, busy: false };
   function storeCall(method, args) {
     var C = window.Capacitor;
     if (!(C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise)) return Promise.reject(new Error("web"));
     return C.nativePromise("Store", method, args || {});
   }
-  function hasPack() { return !FREE_ONLY && (!store.native || store.owned); }
+  function hasPack() { return !FREE_ONLY && (!store.native || store.owned || store.trial); }
   function setOwned(v) { store.owned = !!v; save("pack", store.owned); if (S.screen === "campaign") renderCampaign(); else if (S.screen === "home") renderHome(); }
   (function initStore() {
     var C = window.Capacitor;
     store.native = !!(C && C.isNativePlatform && C.isNativePlatform());
     if (!store.native) return;
     storeCall("products", { ids: [PACK_ID] }).then(function (r) { var p = (r.products || [])[0]; if (p) { store.price = p.displayPrice; if (S.screen === "campaign") renderCampaign(); } }).catch(function () {});
+    if (!ANDROID) storeCall("boardState").then(function (r) { board2.available = !!r.available; boardScore(); }).catch(function () {});
     // Only a positive answer changes the cache: offline or signed out, keep what we had.
-    storeCall("entitlements").then(function (r) { if ((r.ids || []).indexOf(PACK_ID) >= 0) setOwned(true); }).catch(function () {});
+    storeCall("entitlements").then(function (r) { if (r.trial) { store.trial = true; if (S.screen === "campaign") renderCampaign(); else if (S.screen === "home") renderHome(); } if ((r.ids || []).indexOf(PACK_ID) >= 0) setOwned(true); }).catch(function () {});
   })();
   window.__soundingOwned = function () { if (!store.owned) { setOwned(true); toast("Deep Waters unlocked"); } };
+  // The daily leaderboard (Game Center, in the App Store app only). Off until the player joins; before that nothing is signed in or sent.
+  var board2 = { available: false };
+  function boardScore() {   // today's win goes up once, again only if it did not arrive
+    var log = load("log", {}), e = log[KEY];
+    if (!board2.available || !prefs.board || !e || !e.won || load("boarded", "") === KEY) return Promise.resolve();
+    var day = KEY;
+    return storeCall("boardJoin").then(function (r) { if (r.joined && prefs.board) return storeCall("boardSubmit", { pings: e.pings }).then(function (r) { if (r.sent) save("boarded", day); }); }).catch(function () {});
+  }
+  function boardNo(r) { toast(r.silent ? "Game Center did not answer. Try again later." : "Sign in to Game Center in iPhone Settings first"); }
+  function boardJoin() {
+    return storeCall("boardJoin").then(function (r) {
+      prefs.board = !!r.joined; persist();
+      if (!r.joined) { boardNo(r); return false; }
+      return boardScore().then(function () { return true; });
+    }).catch(function () { toast("Game Center did not answer. Try again later."); return false; });
+  }
+  function boardShow() { boardScore().then(function () { return storeCall("boardJoin"); }).then(function (r) { if (r.joined) return storeCall("boardShow"); boardNo(r); }).catch(function () {}); }
   function buyPack() {
     if (store.busy) return; store.busy = true; renderCampaign();
     storeCall("purchase", { id: PACK_ID }).then(function (r) {
@@ -674,6 +827,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 
   /* ---------- sound: a soft sonar ping, then a quieter echo that comes back later from further away ---------- */
   var AC = null, master = null, wet = null;
+  // Up to 2.1 a ping came out at 3% of full volume at the usual setting. It is about ten times that now.
+  function loud() { return Math.pow(prefs.vol / 100, 1.6) * 4.5; }
   function audio() {
     if (!prefs.sound) return null;
     try {
@@ -682,7 +837,9 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       if (!AC) {
         try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}   // plays beside music; silent mode mutes it
         var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
-        AC = new Ctx(); master = AC.createGain(); master.connect(AC.destination);
+        AC = new Ctx(); master = AC.createGain();
+        var lim = AC.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2;
+        master.connect(lim); lim.connect(AC.destination);   // loud, but never harsh
         // a short watery tail: feedback delay through a low-pass filter
         var d = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
         d.delayTime.value = 0.13; fb.gain.value = 0.32; lp.type = "lowpass"; lp.frequency.value = 1800;
@@ -691,7 +848,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       }
       if (AC.state === "running") AC.since = 0;
       else { AC.since = AC.since || Date.now(); var up = AC.resume(); if (up && up.catch) up.catch(function () {}); }   // "suspended", or "interrupted" on iPhone after a call
-      master.gain.value = Math.pow(prefs.vol / 100, 1.6) * 0.9;
+      master.gain.value = loud();
       return AC;
     } catch (e) { return null; }
   }
@@ -714,6 +871,9 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     },
     hit: function () { tone(1480, 1180, 0, 0.5, 0.12); tone(392, 380, 0.12, 0.9, 0.12); tone(587, 575, 0.16, 0.8, 0.06); },
     win: function () { [523, 659, 784].forEach(function (f, k) { tone(f, f, 0.25 + k * 0.16, 0.9, 0.08); }); },
+    shoal: function () { [0, .07, .13, .2].forEach(function (t, k) { tone(900 + k * 170, 700 + k * 150, t, 0.16, 0.05); }); },
+    move: function () { tone(196, 262, 0, 0.8, 0.1); tone(262, 330, 0.22, 0.8, 0.07); },
+    sweep: function () { tone(620, 1240, 0, 0.55, 0.1); tone(1240, 930, 0.3, 0.7, 0.06); },
     lose: function () { tone(330, 247, 0.2, 1.1, 0.08); },
     tick: function () { tone(1480, 1180, 0, 0.5, 0.12); }
   };
@@ -755,7 +915,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   /* ---------- screens and sheets ---------- */
   function show(name) {
     if (name !== "game") { S.screen = name; newDay(); }
-    S.screen = name; closeSheet();
+    S.screen = name; closeSheet(); $("game").classList.remove("game--end");
     ["home", "campaign", "game"].forEach(function (s) { $(s).hidden = s !== name; });
     dress(name);
     if (name === "home") renderHome(); else if (name === "campaign") renderCampaign(); else { buildBoard(); renderGame(); fit(); }
@@ -770,6 +930,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   function openSheet(name) {
     closeSheet(); S.sheet = name; $("scrim").hidden = false; $("sheet-" + name).hidden = false;
     if (name === "settings") renderSettings();
+    if (name === "help") document.querySelectorAll("#sheet-help [data-from]").forEach(function (e) { e.hidden = !unlocked(+e.dataset.from); });   // only what you have met
     var f = $("sheet-" + name).querySelector(".sg-btn"); if (f) f.focus({ preventScroll: true });
   }
   function closeSheet() { if (!S.sheet) return; $("sheet-" + S.sheet).hidden = true; $("scrim").hidden = true; S.sheet = null; }
@@ -809,7 +970,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 
   /* ---------- home ---------- */
   function totalStars() { return Object.keys(prog.stars).reduce(function (a, k) { return a + prog.stars[k]; }, 0); }
-  function unlocked(i) { if (i >= FREE && !hasPack()) return false; return i === 0 || i === FREE || (prog.stars[i - 1] || 0) > 0; }
+  function unlocked(i) { if (i >= FREE && !hasPack()) return false; return store.trial || i === 0 || i === FREE || (prog.stars[i - 1] || 0) > 0; }
   function playable() { return hasPack() ? LEVELS.length : FREE; }
   function nextLevel() { for (var i = 0; i < playable(); i++) if (!prog.stars[i]) return unlocked(i) ? i : -1; return -1; }
   function renderHome() {
@@ -856,8 +1017,8 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   }
   function packCard() {
     var c = el("div", "pack" + (hasPack() ? " pack--owned" : ""));
-    if (hasPack()) { c.innerHTML = '<span class="sg-eyebrow">Deep Waters</span><p class="pack__text">Six more chapters, 24 charts. ' + (store.native ? "Yours to keep." : "Open in this preview.") + "</p>"; return c; }
-    c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Chapters 1 to 6 are free and open as you win. The daily chart is free too. This pack adds six more chapters: kelp forests, sea fog, migrating pods, calving season, night watch and the abyss. One purchase, no ads, nothing collected.</p>';
+    if (hasPack()) { c.innerHTML = '<span class="sg-eyebrow">Deep Waters</span><p class="pack__text">Six more chapters, 24 charts. ' + (store.trial ? "Open to try, every chart, in this copy." : store.native ? "Yours to keep." : "Open in this preview.") + "</p>"; return c; }
+    c.innerHTML = '<span class="sg-eyebrow">Deep Waters pack</span><b class="pack__title">24 harder charts</b><p class="pack__text">Chapters 1 to 6 are free and open as you win. The daily chart is free too. This pack adds six more chapters: kelp forests, lifting fog, whales on the move, shoals that fool your ear, the night watch and the leviathan. One purchase, no ads.</p>';
     var acts = el("div", "pack__acts");
     var buy = btn(store.busy ? "Opening " + SHOP_IN + "…" : store.price ? "Unlock for " + store.price : "Unlock Deep Waters", "sg-btn--signal", buyPack);
     var res = btn("Restore purchase", "sg-btn--quiet", restorePack);
@@ -868,27 +1029,37 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   $("chapters").addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t && !t.disabled) openLevel(+t.dataset.level); });
 
   function startLevel(i) {
-    S.level = newLevel(i); S.game = S.level; S.sel = null; S.tool = "ping"; persist();
+    S.level = newLevel(i); S.game = S.level; S.sel = null; S.heard = ""; S.moved = false; S.tool = "ping"; persist();
     show("game"); intro(i);
   }
   // Leaving a level keeps it: coming back offers the same chart, or a new one.
   function openLevel(i) {
     var g = S.level;
     if (!g || g.level !== i || g.over || !(g.shots.length || g.marks.length)) { startLevel(i); return; }
-    S.game = g; S.sel = null; S.tool = "ping"; show("game"); intro(i, true);
+    if (g.due) swim(g, Math.random); S.game = g; S.sel = null; S.heard = ""; S.moved = false; S.tool = "ping"; show("game"); intro(i, true);
   }
   function intro(i, again) {
     var L = LEVELS[i], w = L.pods.reduce(function (a, b) { return a + b; }, 0), extra = [];
     $("iEyebrow").textContent = "Chapter " + (L.ch + 1) + " · " + CHAPTERS[L.ch][0] + " · Level " + (L.li + 1);
     $("iTitle").textContent = L.name;
-    var calves = L.pods.filter(function (p) { return p === 2; }).length;
+    var calves = L.pods.filter(function (p) { return p === 2; }).length, bits = [], big = L.pods.indexOf(4) >= 0;
+    var fresh = function (k) { return !LEVELS.slice(0, i).some(function (P) { return P[k] && P[k] !== 0; }); };   // the first chart that has this
+    var bit = function (k, t, inner) { bits.push('<div><i class="bit bit--' + k + '">' + (inner || "") + "</i><span>" + t + "</span></div>"); };
+    if (i === 4) bit("sweep", "<b>New: a sweep.</b> Once a chart, free. Choose Sweep, then tap: it counts the whales two squares all round.");
     if (calves) extra.push(calves === 1 ? "One whale has a calf right beside her." : ["", "", "Two", "Three", "Four"][calves] + " whales have calves right beside them.");
     if (L.reefs) extra.push(L.reefs + " reef squares. Nothing hides in rock.");
-    if (L.cap) extra.push("Murky water: echoes of " + L.cap + " or more show as " + L.cap + "+.");
+    if (L.lift) { if (fresh("lift")) bit("fog", "<b>New: lifting fog.</b> You only hear 1 and 2 at first. Each whale you find lets you hear one step further.", "3+"); else extra.push("The fog lifts with every whale you find."); }
+    else if (L.cap) extra.push("Murky water: echoes of " + L.cap + " or more show as " + L.cap + "+.");
+    if (L.stones) { if (fresh("stones")) bit("stone", "<b>New: echo stones.</b> Ping one and you get two numbers: the nearest whale, and the next one."); else extra.push("Echo stones hear clearly, two whales at a time."); }
+    if (L.kelp) { if (fresh("kelp")) bit("kelp", "<b>New: kelp.</b> It soaks up a ping: from here anything past 2 is just 3+. Whales hide in it too."); else extra.push("Kelp soaks up your pings."); }
+    if (L.drift) { if (fresh("drift")) bit("drift", "<b>New: whales on the move.</b> Every " + L.drift + " pings each hidden whale swims one square, and your numbers follow.", L.drift); else extra.push("The whales move every " + L.drift + " pings."); }
+    if (L.shoals) { if (fresh("shoals")) bit("shoal", "<b>New: a shoal of fish.</b> It echoes just like a whale. Ping it and it scatters. A sweep counts whales only, so it can tell."); else extra.push(L.shoals === 1 ? "One shoal of fish echoes like a whale." : "Two shoals of fish echo like whales."); }
+    if (i === 40) bit("beam", "<b>New: a beam.</b> Once a chart, free. It counts the whales in one row, and never fish.");
+    if (big) { if (i === 44) bit("big", "<b>New: the leviathan.</b> One whale across four squares. Touch any part and you have found it.", "2×2"); else extra.push("The leviathan lies across four squares."); w -= 3; }
     if (i === 0) extra.push("One whale is hiding. Tap a square and a number says how many steps away it is: up, down and sideways. Squares fade to a dot where it cannot be.");
     if (i === 1) extra.push("Two whales. A number points to the nearest one still hidden. Find one, and every number changes to point to the other.");
-    if (!extra.length) extra.push(CHAPTERS[L.ch][1]);
-    $("iText").textContent = extra.join(" ");
+    if (!extra.length && !bits.length) extra.push(CHAPTERS[L.ch][1]);
+    $("iText").textContent = extra.join(" "); $("iText").hidden = !extra.length; $("iBits").innerHTML = bits.join("");
     $("iFacts").innerHTML = "<div><b>" + L.n + " × " + L.n + "</b><span>chart</span></div><div><b>" + w + "</b><span>" + (w === 1 ? "whale" : "whales") + "</span></div><div><b>" + L.pings + "</b><span>pings</span></div>";
     var best = prog.best[i];
     $("iTargets").innerHTML = "<div>" + stars(1) + "<span>Find every whale</span></div><div>" + stars(2) + "<span>In " + L.par + " pings or fewer</span></div><div>" + stars(3) + "<span>In " + L.perfect + " or fewer</span></div>" + (best ? '<div><span class="sg-mono">Your best: ' + best + " pings</span></div>" : "");
@@ -904,7 +1075,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     board.style.gridTemplateColumns = "repeat(" + n + ", minmax(0, 1fr))";
     board.setAttribute("aria-label", n + " by " + n + " sea chart");
     board.classList.remove("board--gone");
-    for (var i = 0; i < n * n; i++) { var b = el("button", "cell"); b.type = "button"; b.dataset.i = i; b.setAttribute("role", "gridcell"); board.appendChild(b); cells.push(b); }
+    for (var i = 0; i < n * n; i++) { var b = el("button", "cell"); b.type = "button"; b.dataset.i = i; if (g.kelp.indexOf(i) >= 0) b.dataset.on = " cell--kelp"; if (g.stones.indexOf(i) >= 0) b.dataset.on = " cell--stone"; b.setAttribute("role", "gridcell"); board.appendChild(b); cells.push(b); }
     $("axisY").innerHTML = ""; $("axisX").innerHTML = "";
     for (var k = 0; k < n; k++) { $("axisY").appendChild(el("span", "", String(k + 1))); $("axisX").appendChild(el("span", "", LETTERS[k])); }
     var ch = $("charges"); ch.innerHTML = ""; ch.hidden = g.max > 30; for (var j = 0; j < g.max && !ch.hidden; j++) ch.appendChild(document.createElement("i"));
@@ -935,11 +1106,14 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   function surface(fresh) {
     var g = S.game; if (g.gone) return;
     if (fresh) { Sea.clear(true); whaleOf = {}; }
-    g.whales.forEach(function (c) {
-      var p = shotAt(g, c); if (!(p && p.v === 0) && !g.over) return;
-      if (whaleOf[c]) return;
-      var at = spot(c), hit = p && p.v === 0;
-      whaleOf[c] = Sea.add({ x: at.x, y: at.y, a: -.5 + (c * 7 % 11) * .1 + (c % 2 ? Math.PI : 0), size: sea.s * 1.95, up: fresh && hit ? 1 : 0, alpha: fresh ? 1 : 0, wantUp: hit ? 1 : 0 });
+    g.pods.forEach(function (pod) {
+      var big = pod.length === 4, got = big && pod.some(function (c) { return hit(g, c); });
+      (big ? [pod[0]] : pod).forEach(function (c) {
+        var ok = big ? got : hit(g, c); if (!ok && !g.over) return;
+        if (whaleOf[c]) return;
+        var at = spot(c), half = big ? sea.s / 2 : 0;
+        whaleOf[c] = Sea.add({ x: at.x + half, y: at.y + half, a: big ? -.75 : -.5 + (c * 7 % 11) * .1 + (c % 2 ? Math.PI : 0), size: sea.s * (big ? 3.7 : 1.95), up: fresh && ok ? 1 : 0, alpha: fresh ? 1 : 0, wantUp: ok ? 1 : 0 });
+      });
     });
   }
   function spray(c) {
@@ -957,55 +1131,80 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     });
   }
   var HEAT = ["", "#e5301b", "#d95a00", "#ffc928", "#1d8f4f", "#0b7f92", "#2463d6", "#4d3fc4", "#4d3fc4", "#4d3fc4"];
-  function buoy(g, c, v) { var far = blurred(g, v), k = far ? "#4a6b7d" : HEAT[Math.min(v, 9)]; return '<span class="buoy" style="--b:' + k + ";--bi:" + (k === HEAT[3] ? "#06304a" : "#fff") + ";--d:-" + (c * 37 % 32) / 10 + 's"><span>' + (far ? g.cap + "<small>+</small>" : v) + "</span></span>"; }
+  function buoy(g, p) {
+    var far = blurred(g, p), k = far ? "#4a6b7d" : HEAT[Math.min(p.v, 9)], two = p.w > 0;
+    return '<span class="buoy' + (two ? " buoy--two" : "") + '" style="--b:' + k + ";--bi:" + (k === HEAT[3] ? "#06304a" : "#fff") + ";--d:-" + (p.c * 37 % 32) / 10 + 's"><span>' + (far ? capAt(g, p.c) + "<small>+</small>" : two ? p.v + "<i>·</i>" + p.w : p.v) + "</span></span>";
+  }
 
+  var TOOLTEXT = { sweep: "Tap a square. The sweep counts the whales two squares all round it.", beam: "Tap a square. The beam counts the whales in its row." };
+  function howMany(k) { return k === 0 ? "No whales" : k === 1 ? "1 whale" : k + " whales"; }
   function renderGame() {
     var g = S.game, n = g.n, L = g.kind === "level" ? LEVELS[g.level] : null;
     if (L) { $("gEyebrow").textContent = "Chapter " + (L.ch + 1) + " · Level " + (L.li + 1); $("gTitle").textContent = L.name; }
     else if (g.kind === "daily") { $("gEyebrow").textContent = dayLabel(T); $("gTitle").textContent = "Daily chart"; }
     else { $("gEyebrow").textContent = "Practice"; $("gTitle").textContent = "Random chart"; }
     var left = g.max - g.shots.length, f = found(g);
-    $("hLeft").textContent = left; $("hFound").textContent = f + "/" + g.whales.length;
+    $("hLeft").textContent = left; $("hFound").textContent = f + "/" + total(g);
     if (L) { $("hThird").textContent = g.par; $("hThirdL").textContent = "par"; }
     else if (g.kind === "daily") { var log = load("log", {}), s = 0, k = log[KEY] ? KEY : prevKey(KEY); while (log[k] && log[k].won) { s++; k = prevKey(k); } $("hThird").textContent = s; $("hThirdL").textContent = "day streak"; }
     else { $("hThird").textContent = n + "×" + n; $("hThirdL").textContent = "chart"; }
     Array.prototype.forEach.call($("charges").children, function (e, k) { e.className = k < left ? "on" : ""; });
     var chips = [];
-    if (L) { if (g.rocks.length) chips.push("Reefs"); if (L.pods.indexOf(2) >= 0) chips.push("Calves"); if (g.cap) chips.push("Murky " + g.cap + "+"); if (!chips.length) chips.push(CHAPTERS[L.ch][0]); }
+    if (L) { if (g.rocks.length) chips.push("Reefs"); if (L.pods.indexOf(2) >= 0) chips.push("Calves"); if (g.cap) { var cn = g.cap + (g.lift ? f : 0); chips.push((g.lift ? "Fog " : "Murky ") + cn + "+"); } if (g.stones.length) chips.push("Echo stones"); if (g.kelp.length) chips.push("Kelp"); if (L.pods.indexOf(4) >= 0) chips.push("Leviathan");
+      if (g.shoals.length) { var sl = shoalsLeft(g).length; chips.push(sl ? sl + (sl === 1 ? " shoal" : " shoals") : "No shoals left"); }
+      if (g.drift && !g.over) { var nx = g.drift - g.shots.length % g.drift; chips.push(g.due ? "Whales moving" : nx === 1 ? "They move after this ping" : "They move in " + nx + " pings"); } if (!chips.length) chips.push(CHAPTERS[L.ch][0]); }
     else chips.push(g.kind === "daily" ? "Same chart for everyone today" : "Unlimited");
     $("chips").innerHTML = chips.map(function (c) { return '<span class="sg-pill">' + c + "</span>"; }).join("");
 
-    var sel = S.sel != null ? shotAt(g, S.sel) : null, help = prefs.clear && !g.over, ring = [];
-    if (sel && sel.v > 0 && !blurred(g, sel.v)) for (var q = 0; q < n * n; q++) if (dist(q, sel.c, n) === sel.v && g.rocks.indexOf(q) < 0 && !shotAt(g, q) && (!help || fits(g, q))) ring.push(q);
+    var sel = S.sel != null ? shotAt(g, S.sel) : null, help = prefs.clear && !g.over, ring = [], can = fitter(g), fishy = shoalsLeft(g).length > 0;
+    if (sel && sel.v > 0 && !blurred(g, sel)) for (var q = 0; q < n * n; q++) if (dist(q, sel.c, n) === sel.v && g.rocks.indexOf(q) < 0 && !shotAt(g, q) && (!help || can(q))) ring.push(q);
     cells.forEach(function (e, c) {
       var p = shotAt(g, c), cls = "cell", label = coord(c, n), rock = g.rocks.indexOf(c) >= 0, html;
       if (rock) { cls += " cell--rock"; html = ""; label += ", reef"; }
       else if (p && p.v === 0) { cls += " cell--whale"; html = ""; label += ", whale found"; }
-      else if (p) { cls += " cell--pinged" + (c === S.fresh || (S.changed || []).indexOf(c) >= 0 ? " cell--new" : ""); html = buoy(g, c, p.v); label += blurred(g, p.v) ? ", " + g.cap + " or more steps" : ", " + p.v + " steps to the nearest hidden whale"; }
-      else if (g.over && g.whales.indexOf(c) >= 0) { cls += " cell--missed"; html = ""; label += ", whale you missed"; }
-      else if (help && g.shots.length && !fits(g, c)) { cls += " cell--out"; html = ""; label += ", no whale here"; }
+      else if (p && p.v < 0) { cls += " cell--shoal"; html = ""; label += ", only a shoal of fish"; }
+      else if (p) { cls += " cell--pinged" + (c === S.fresh || (S.changed || []).indexOf(c) >= 0 ? " cell--new" : ""); html = buoy(g, p); label += blurred(g, p) ? ", " + capAt(g, c) + " or more steps" : ", " + p.v + " steps to the nearest hidden " + (g.shoals.length ? "echo" : "whale") + (p.w ? ", " + p.w + " to the next" : ""); }
+      else if (g.over && !g.won && units(g).some(function (u) { return u.indexOf(c) >= 0; })) { cls += " cell--missed"; html = ""; label += ", whale you missed"; }
+      else if (help && (g.shots.length || g.areas.length) && !can(c)) { cls += " cell--out"; html = ""; label += ", no whale here"; }
       else { html = ""; if (!help && g.marks.indexOf(c) >= 0) { cls += " cell--marked"; label += ", marked clear"; } else label += ", unknown"; }
+      if (e.dataset.on) { if (!(p && p.v <= 0)) cls += e.dataset.on; label += e.dataset.on === " cell--kelp" ? ", kelp" : ", echo stone"; }
       if (sel && sel.v > 0 && !rock) { if (c === sel.c) cls += " cell--sel"; else if (ring.indexOf(c) >= 0) cls += " cell--ring"; }
       if (e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } // leave a floating buoy alone, so it never restarts
       e.className = cls; e.setAttribute("aria-label", label);
       e.disabled = rock || (g.over && !p);
     });
+    Array.prototype.forEach.call(board.querySelectorAll(".area"), function (e) { e.remove(); });
+    if (!g.over) g.areas.forEach(function (a) {
+      var x = a.c % n, y = Math.floor(a.c / n), x0 = a.t === "beam" ? 0 : Math.max(0, x - 2), y0 = a.t === "beam" ? y : Math.max(0, y - 2), x1 = a.t === "beam" ? n - 1 : Math.min(n - 1, x + 2), y1 = a.t === "beam" ? y : Math.min(n - 1, y + 2);
+      var d = el("div", "area" + (S.freshArea === a ? " area--new" : ""), "<b>" + howMany(a.k) + "</b>");
+      d.style.cssText = "--ax:" + x0 + ";--ay:" + y0 + ";--aw:" + (x1 - x0 + 1) + ";--ah:" + (y1 - y0 + 1); board.appendChild(d);
+    });
+    S.freshArea = null;
 
     surface(false);
-    var st = $("status"), rem = g.whales.length - f;
+    var st = $("status"), rem = total(g) - f, thing = fishy ? "echo" : "whale";
     if (g.over) st.textContent = g.won ? "Pod found in " + g.shots.length + " pings." : "Out of pings. The pod got away.";
-    else if (!g.shots.length) st.textContent = S.tool === "mark" ? "Tap squares you have ruled out." : L && L.i === 0 ? "Tap any square. The number says how far away the whale is." : "Tap any square to send your first ping.";
-    else if (sel && sel.v === 0) st.textContent = "Whale found at " + coord(sel.c, n) + ". " + (g.shots.length > f ? "The numbers now point to " : "Now find ") + (rem === 1 ? "the last one." : "the " + rem + " still hidden.") + (L && L.pods.indexOf(2) >= 0 ? " A calf touches its mother." : "");
+    else if (!g.shots.length) st.textContent = S.tool === "mark" ? "Tap squares you have ruled out." : TOOLTEXT[S.tool] ? TOOLTEXT[S.tool] : S.heard ? S.heard : L && L.i === 0 ? "Tap any square. The number says how far away the whale is." : "Tap any square to send your first ping.";
+    else if (TOOLTEXT[S.tool]) st.textContent = TOOLTEXT[S.tool];
+    else if (S.heard) st.textContent = S.heard;
+    else if (sel && sel.v < 0) st.textContent = "Only a shoal of fish. It has scattered" + (S.changed && S.changed.length ? ", and the numbers now point to what is left." : ".");
+    else if (sel && sel.v === 0) st.textContent = (g.pods.some(function (p) { return p.length === 4 && p.indexOf(sel.c) >= 0; }) ? "You found the leviathan! " : "") + "Whale found at " + coord(sel.c, n) + ". " + (g.shots.length > f ? "The numbers now point to " : "Now find ") + (rem === 1 ? "the last one." : "the " + rem + " still hidden.") + (L && L.pods.indexOf(2) >= 0 ? " A calf touches its mother." : "");
     else if (sel) {
-      var far = blurred(g, sel.v), k2 = el("span", "k", (far ? g.cap + " or more" : sel.v) + (sel.v === 1 ? " step" : " steps"));
-      st.innerHTML = ""; st.append(k2, rem === 1 ? (f ? " to the last whale. " : " to the whale. ") : " to the nearest hidden whale. ");
-      st.append(far ? (help ? "It is on one of the squares still showing." : "Too far to hear clearly.") : ring.length === 1 ? "It is on the bright square." : (rem === 1 ? "It is" : "One is") + " on one of the " + ring.length + " bright squares.");
+      var far = blurred(g, sel), k2 = el("span", "k", (far ? capAt(g, sel.c) + " or more" : sel.v) + (!far && sel.v === 1 ? " step" : " steps"));
+      st.innerHTML = ""; if (S.moved) st.append("The whales moved. ");
+      st.append(k2, fishy ? " to the nearest echo" : rem === 1 ? (f ? " to the last whale" : " to the whale") : " to the nearest hidden whale", sel.w ? ", " + sel.w + " to the next. " : ". ");
+      if (far) st.append(g.kelp.indexOf(sel.c) >= 0 ? "Kelp soaked up the rest." : help ? "It is on one of the squares still showing." : "Too far to hear clearly.");
+      else if (fishy) st.append(!ring.length ? "No whale can be there, so it is a shoal." : "If it is a whale, it is on " + (ring.length === 1 ? "the bright square." : "one of the " + ring.length + " bright squares."));
+      else st.append(ring.length === 1 ? "It is on the bright square." : (rem === 1 ? "It is" : "One is") + " on one of the " + ring.length + " bright squares.");
     }
     else st.textContent = S.tool === "mark" ? "Tap squares you have ruled out. Tap again to clear." : "Tap a square to ping it, or a number to see where it points.";
 
     $("toolPing").setAttribute("aria-pressed", S.tool === "ping");
     $("toolMark").setAttribute("aria-pressed", S.tool === "mark");
-    $("tools").hidden = g.over || prefs.clear; $("overTools").hidden = !g.over;
+    var has = L ? L.kit : {};
+    [["Sweep", "sweep"], ["Beam", "beam"]].forEach(function (t) { var e = $("tool" + t[0]); e.hidden = !has[t[1]]; e.disabled = !(g.kit[t[1]] > 0); e.textContent = e.disabled ? t[0] + " used" : t[0]; e.setAttribute("aria-pressed", S.tool === t[1]); });
+    $("toolMark").hidden = prefs.clear;
+    $("tools").hidden = g.over || (prefs.clear && !has.sweep); $("overTools").hidden = !g.over;
     $("btnRetry2").textContent = g.kind === "daily" ? "Practice" : g.kind === "level" ? "Try again" : "New chart";
   }
 
@@ -1021,27 +1220,40 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   }
 
   function tap(c) {
-    var g = S.game, p = shotAt(g, c);
+    var g = S.game;
     if (g.rocks.indexOf(c) >= 0) return;
+    S.moved = false; S.heard = ""; if (g.due) whalesMove(g, true);
+    var p = shotAt(g, c);
+    if (!g.over && (S.tool === "sweep" || S.tool === "beam")) {
+      var a = useTool(g, S.tool, c), o = spot(c); S.tool = "ping"; if (!a) { renderGame(); return; }
+      S.sel = null; S.freshArea = a; S.heard = howMany(a.k) + (a.t === "beam" ? " in row " + (Math.floor(c / g.n) + 1) : " within two squares of " + coord(c, g.n)) + "." + (g.shoals.length ? " Fish are not counted." : "");
+      Sea.ripple(o.x, o.y, sea.s * (a.t === "beam" ? g.n : 3.4), .9, 1.6); sfx.sweep(); haptic("hit"); persist(); renderGame(); return;
+    }
     if (p) { S.sel = (S.sel === c ? null : c); renderGame(); return; }
     if (g.over) return;
     if (S.tool === "mark") { var at = g.marks.indexOf(c); if (at >= 0) g.marks.splice(at, 1); else g.marks.push(c); haptic("tap"); persist(); renderGame(); return; }
-    var v = echo(g, c);
-    g.shots.push({ c: c, v: v });
+    var got = ping(g, c), v = got.v, shot = shotAt(g, c), far = v > 0 && blurred(g, shot), reach = far ? capAt(g, c) : v;
     var mi = g.marks.indexOf(c); if (mi >= 0) g.marks.splice(mi, 1);
-    S.sel = c; S.fresh = c; S.changed = v === 0 ? reecho(g) : [];
-    var at = spot(c), reach = blurred(g, v) ? g.cap : v;
+    S.sel = c; S.fresh = c; S.changed = got.changed;
+    var at = spot(c);
     if (v === 0) { Sea.ripple(at.x, at.y, sea.s * 5, 1.5, 2.1); setTimeout(function () { Sea.ripple(at.x, at.y, sea.s * 3, .9, 1.6); }, 220); spray(c); }
+    else if (v < 0) { Sea.ripple(at.x, at.y, sea.s * 1.6, .7, .9); spray(c); }
     else Sea.ripple(at.x, at.y, sea.s * (reach + .6), 1.1, .9 + reach * .16);
-    if (v === 0) { sfx.hit(); haptic("hit"); } else { sfx.ping(Math.min(v, 9), blurred(g, v)); haptic("tap"); }
-    if (found(g) === g.whales.length) { g.over = true; g.won = true; }
-    else if (g.shots.length >= g.max) { g.over = true; g.won = false; }
+    if (v === 0) { sfx.hit(); haptic("hit"); } else if (v < 0) { sfx.shoal(); haptic("tap"); } else { sfx.ping(Math.min(v, 9), far); haptic("tap"); }
     if (g.over) finish(g);
-    persist(); renderGame(); sweep(c, blurred(g, v) ? g.cap : v);
+    persist(); renderGame(); if (v > 0) sweep(c, reach);
+    if (g.due) setTimeout(function () { if (g.due && S.game === g) whalesMove(g); }, 1100);
+  }
+  // The whales swim a square, and every number follows them.
+  function whalesMove(g, quiet) {
+    S.changed = swim(g, Math.random); S.moved = !quiet; S.fresh = null;
+    if (!prefs.clear) { var can = fitter(g); g.marks = g.marks.filter(function (c) { return !can(c); }); }   // a mark that may no longer be true is lifted
+    persist(); if (quiet || S.screen !== "game") return;
+    sfx.move(); haptic("tap"); if (S.game === g) renderGame();
   }
 
   function finish(g) {
-    if (g.kind === "daily") { var log = load("log", {}); if (!log[g.key]) { log[g.key] = { won: g.won, pings: g.shots.length }; save("log", log); } }
+    if (g.kind === "daily") { var log = load("log", {}); if (!log[g.key]) { log[g.key] = { won: g.won, pings: g.shots.length }; save("log", log); } boardScore(); }
     if (g.kind === "level") {
       var s = starsFor(g), i = g.level;
       g.prevStars = prog.stars[i] || 0;
@@ -1054,10 +1266,18 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     setTimeout(function () { if (S.game === g && S.screen === "game") result(); }, g.won ? 2300 : 1500);
   }
 
+  // The end of the campaign has its own moment: a whole pod crosses the screen behind the result.
+  function parade() {
+    Sea.clear(true); Sea.rocks([], 0); $("game").classList.add("game--end");
+    for (var k = 0; k < 7; k++) (function (k) {
+      var size = innerWidth * (k === 0 ? .8 : .3 + k * 5 % 4 * .07);
+      Sea.add({ x: -size * .6 - k * innerWidth * .3, y: innerHeight * (k === 0 ? .3 : .08 + k * 3 % 7 * .065), a: -.06, size: size, wantUp: .7, alpha: 1, move: function (w, dt) { w.a = -.06 + Math.sin(w.age * .5 + k) * .08; w.x += innerWidth * .2 * dt; if (w.x > innerWidth + size) w.x = -size * .7; } });
+    })(k);
+  }
   function shareText(g) {
     var line = g.shots.map(function (p) { return p.v === 0 ? "■" : "□"; }).join("");
     var head = g.kind === "daily" ? "Sounding · " + dayLabel(T) : "Sounding practice";
-    return head + "\n" + (g.won ? g.whales.length + "/" + g.whales.length + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + g.whales.length + " whales, pod got away") + "\n" + line;
+    return head + "\n" + (g.won ? total(g) + "/" + total(g) + " whales in " + g.shots.length + " of " + g.max + " pings" : found(g) + "/" + total(g) + " whales, pod got away") + "\n" + line;
   }
   // 1.3: one gentle rating prompt after a good win, only in the app, after a few wins, at most once a month.
   // iOS itself caps it at three a year and may show nothing.
@@ -1084,9 +1304,11 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       var L = LEVELS[g.level], s = starsFor(g), last = g.level === playable() - 1, chEnd = L.li === 3;
       $("rEyebrow").textContent = g.won && last ? "Campaign complete" : g.won && chEnd ? "Chapter " + (L.ch + 1) + " complete" : "Level " + (L.ch + 1) + "-" + (L.li + 1) + " · " + L.name;
       $("rStars").hidden = false; $("rStars").innerHTML = stars(s);
-      $("rText").textContent = g.won
+      if (g.won && last) { $("rTitle").textContent = hasPack() ? "The whole sea, sounded" : "The free sea, sounded"; parade(); }
+      $("rText").textContent = g.won && last ? (hasPack() ? "The leviathan was the last. " : "") + "Every chart is found, with " + totalStars() + " of " + playable() * 3 + " stars. The pod came back to say goodbye."
+        : g.won
         ? "Found in " + g.shots.length + " of " + L.pings + " pings. Par is " + L.par + ", perfect is " + L.perfect + "." + (s > g.prevStars && g.prevStars ? " New best." : "") + (s < 3 ? " Each try is a new chart." : "")
-        : "Found " + found(g) + " of " + g.whales.length + ". Each try is a new chart, so have another go.";
+        : "Found " + found(g) + " of " + total(g) + ". Each try is a new chart, so have another go.";
       if (g.won && last && !hasPack() && !FREE_ONLY) acts.appendChild(btn("See Deep Waters", "sg-btn--signal", function () { show("campaign"); }));
       if (g.won && !last) acts.appendChild(btn("Next: " + LEVELS[g.level + 1].name, "sg-btn--signal", function () { startLevel(g.level + 1); }));
       acts.appendChild(btn(g.won ? (s < 3 ? "Try for " + (s + 1) + " stars" : "Play again") : "Try again", g.won ? "sg-btn--quiet" : "sg-btn--signal", function () { startLevel(g.level); }));
@@ -1094,9 +1316,10 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
       if (DEMO && g.won && last) acts.appendChild(btn("24 harder charts, in the iPhone app", "sg-btn--quiet", openStore));
     } else {
       $("rEyebrow").textContent = g.kind === "daily" ? "Today's chart · " + dayLabel(T) : "Practice chart";
-      $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." + seasonLine(g) : "Found " + found(g) + " of " + g.whales.length + ".";
+      $("rText").textContent = g.won ? "Found in " + g.shots.length + " of " + g.max + " pings." + seasonLine(g) : "Found " + found(g) + " of " + total(g) + ".";
       $("rShare").hidden = false; $("rShare").textContent = shareText(g);
       acts.appendChild(btn(navigator.share || ANDROID ? "Share result" : "Copy result", "sg-btn--signal", copyResult));
+      if (board2.available && g.kind === "daily" && g.key === KEY) acts.appendChild(btn(prefs.board ? "See today's leaderboard" : "Join the daily leaderboard", "sg-btn--quiet", function () { if (prefs.board) boardShow(); else openSheet("board"); }));
       if (!hasPack() && !FREE_ONLY && g.kind === "daily") acts.appendChild(btn("More charts: Deep Waters", "sg-btn--quiet", function () { show("campaign"); }));
       acts.appendChild(btn(g.kind === "daily" ? "Play a practice chart" : "New practice chart", "sg-btn--quiet", playPractice));
       acts.appendChild(btn("Home", "sg-btn--quiet", function () { show("home"); }));
@@ -1112,18 +1335,21 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (navigator.share) { navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); return; }
     copy();
   }
-  function playPractice() { S.practice = newPractice(); S.game = S.practice; S.sel = null; persist(); show("game"); }
-  function playDaily() { S.game = S.daily; S.sel = null; show("game"); if (S.daily.over) result(); }
+  function playPractice() { S.practice = newPractice(); S.game = S.practice; S.sel = null; S.heard = ""; S.tool = "ping"; persist(); show("game"); }
+  function playDaily() { S.game = S.daily; S.sel = null; S.heard = ""; S.tool = "ping"; show("game"); if (S.daily.over) result(); }
 
   /* ---------- settings ---------- */
   function renderSettings() {
     $("optSound").checked = prefs.sound; $("optVol").value = prefs.vol; $("optVol").disabled = !prefs.sound;
     $("optEcho").checked = prefs.echo; $("optEcho").disabled = !prefs.sound; $("optHaptic").checked = prefs.haptic; $("optClear").checked = prefs.clear;
+    $("rowBoard").hidden = !board2.available; $("optBoard").checked = !!prefs.board;
     $("btnReset").textContent = "Reset"; $("resetNote").textContent = totalStars() ? totalStars() + " stars so far" : "No stars yet";
   }
   $("optSound").addEventListener("change", function () { prefs.sound = this.checked; persist(); renderSettings(); if (prefs.sound) sfx.ping(3); });
   $("optClear").addEventListener("change", function () { prefs.clear = this.checked; S.tool = "ping"; persist(); if (S.screen === "game") { renderGame(); fit(); } });
-  $("optVol").addEventListener("input", function () { prefs.vol = +this.value; if (master) master.gain.value = Math.pow(prefs.vol / 100, 1.6) * 0.9; });
+  $("optBoard").addEventListener("change", function () { if (!this.checked) { prefs.board = false; persist(); } else boardJoin().then(function () { if (S.sheet === "settings") renderSettings(); }); });
+  $("bJoin").addEventListener("click", function () { var b = this; if (b.disabled) return; b.disabled = true; boardJoin().then(function (ok) { b.disabled = false; if (ok) { result(); boardShow(); } }); });
+  $("optVol").addEventListener("input", function () { prefs.vol = +this.value; if (master) master.gain.value = loud(); });
   $("optVol").addEventListener("change", function () { persist(); sfx.ping(3); });
   $("optEcho").addEventListener("change", function () { prefs.echo = this.checked; persist(); sfx.ping(4); });
   $("optHaptic").addEventListener("change", function () { prefs.haptic = this.checked; persist(); haptic("hit"); });
@@ -1147,13 +1373,14 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   });
   $("goDaily").addEventListener("click", playDaily);
   $("goCampaign").addEventListener("click", function () { show("campaign"); });
-  $("goPractice").addEventListener("click", function () { if (!S.practice || S.practice.over) S.practice = newPractice(); S.game = S.practice; S.sel = null; persist(); show("game"); });
+  $("goPractice").addEventListener("click", function () { if (!S.practice || S.practice.over) S.practice = newPractice(); S.game = S.practice; S.sel = null; S.heard = ""; S.tool = "ping"; persist(); show("game"); });
   document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show(S.screen === "game" && S.game.kind === "level" ? "campaign" : "home"); }); });
   document.querySelectorAll("[data-open]").forEach(function (b) { b.addEventListener("click", function () { openSheet(b.dataset.open); }); });
   document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeSheet); });
   $("scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
   $("toolPing").addEventListener("click", function () { S.tool = "ping"; renderGame(); });
+  [["toolSweep", "sweep"], ["toolBeam", "beam"]].forEach(function (t) { $(t[0]).addEventListener("click", function () { S.tool = S.tool === t[1] ? "ping" : t[1]; S.sel = null; renderGame(); }); });
   $("toolMark").addEventListener("click", function () { S.tool = "mark"; S.sel = null; renderGame(); });
   $("btnResult").addEventListener("click", result);
   $("iNew").addEventListener("click", function () { startLevel(S.game.level); });
@@ -1186,7 +1413,7 @@ body { margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     if (S.screen !== "home") { show("home"); return "stay"; }
     return "exit";
   };
-  window.__sounding = { season: season, dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, prog: prog, startLevel: startLevel, show: show, pod: Sea.pod };
+  window.__sounding = { season: season, dist: dist, placeDaily: placeDaily, placeLevel: placeLevel, rng: rng, hash: hash, LEVELS: LEVELS, S: S, fits: fits, units: units, total: total, found: found, blurred: blurred, capAt: capAt, shoalsLeft: shoalsLeft, within: within, tap: tap, prog: prog, startLevel: startLevel, show: show, pod: Sea.pod };
 })();
 </script>
 
